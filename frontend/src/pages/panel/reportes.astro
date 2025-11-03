@@ -1,0 +1,18 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Reportes">
+  <div id="reportes-root"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ReportesPage from '../../components/reportes/ReportesPage.svelte';
+
+  const container = document.getElementById('reportes-root');
+  if (container) {
+    new ReportesPage({
+      target: container
+    });
+  }
+</script>

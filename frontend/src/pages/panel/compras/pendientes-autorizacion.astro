@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Compras Pendientes de Autorización">
+  <div id="compras-pendientes-autorizacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesAutorizacionComprasPage from '../../../components/PendientesAutorizacionComprasPage.svelte';
+
+  new PendientesAutorizacionComprasPage({
+    target: document.getElementById('compras-pendientes-autorizacion-page')!,
+  });
+</script>

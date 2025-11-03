@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Price Scenarios</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-case { margin: 10px 0; padding: 10px; border: 1px solid #ddd; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        input { margin: 5px 0; padding: 5px; width: 200px; }
+        button { padding: 5px 10px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Price Parsing Test Scenarios</h1>
+    
+    <div>
+        <h3>Test Input:</h3>
+        <input type="text" id="testInput" placeholder="Enter price format to test" />
+        <button onclick="testPrice()">Test Price</button>
+        <div id="result"></div>
+    </div>
+
+    <div>
+        <h3>Predefined Test Cases:</h3>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <div id="testResults"></div>
+    </div>
+
+    <script>
+        function parsePrecio(value) {
+            if (!value || value.trim() === '') return null;
+            
+            // Remove currency symbols (Q, $, etc.) but keep digits, dots, and commas
+            let cleaned = value.replace(/[^\d.,]/g, '');
+            
+            // Handle different formats:
+            // 2,500.00 (American: comma as thousand, dot as decimal)
+            // 2.500,00 (European: dot as thousand, comma as decimal)
+            // 2500.00 (Simple decimal)
+            // 2500,00 (Simple decimal with comma)
+            
+            if (cleaned.includes('.') && cleaned.includes(',')) {
+                // Both dot and comma present - determine which is decimal separator
+                const lastDotPos = cleaned.lastIndexOf('.');
+                const lastCommaPos = cleaned.lastIndexOf(',');
+                
+                if (lastCommaPos > lastDotPos) {
+                    // European format: 2.500,00
+                    const parts = cleaned.split(',');
+                    const integerPart = parts[0].replace(/\./g, ''); // Remove thousand separators (dots)
+                    const decimalPart = parts[1] || '00';
+                    cleaned = `${integerPart}.${decimalPart}`;
+                } else {
+                    // American format: 2,500.00
+                    cleaned = cleaned.replace(/,/g, ''); // Remove thousand separators (commas)
+                }
+            } else if (cleaned.includes(',')) {
+                // Only comma - could be thousand separator or decimal separator
+                const commaPos = cleaned.indexOf(',');
+                const afterComma = cleaned.substring(commaPos + 1);
+                
+                if (afterComma.length <= 2) {
+                    // Likely decimal separator: 2500,00 or 2500,5
+                    cleaned = cleaned.replace(',', '.');
+                } else {
+                    // Likely thousand separator: 2,500 or 10,000
+                    cleaned = cleaned.replace(/,/g, '');
+                }
+            }
+            // If only dots, assume it's decimal format (2500.00)
+            
+            const parsed = parseFloat(cleaned);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        function formatPrecio(value) {
+            if (!value) return '';
+            
+            const numValue = typeof value === 'string' ? parsePrecio(value) || 0 : value;
+            
+            return numValue.toLocaleString('es-GT', {
+                style: 'currency',
+                currency: 'GTQ',
+                minimumFractionDigits: 2
+            });
+        }
+
+        function testPrice() {
+            const input = document.getElementById('testInput').value;
+            const result = parsePrecio(input);
+            const formatted = formatPrecio(result);
+            
+            document.getElementById('result').innerHTML = `
+                <strong>Input:</strong> "${input}"<br>
+                <strong>Parsed:</strong> ${result}<br>
+                <strong>Formatted:</strong> ${formatted}
+            `;
+        }
+
+        function runAllTests() {
+            const testCases = [
+                // Expected success cases
+                { input: 'Q2,500.00', expected: 2500.00, description: 'Guatemalan format with Q' },
+                { input: '2,500.00', expected: 2500.00, description: 'American format' },
+                { input: '2.500,00', expected: 2500.00, description: 'European format' },
+                { input: '2500.00', expected: 2500.00, description: 'Simple decimal' },
+                { input: '2500,00', expected: 2500.00, description: 'Simple decimal with comma' },
+                { input: '2500', expected: 2500, description: 'Integer only' },
+                { input: '10,250.75', expected: 10250.75, description: 'Larger amount with decimals' },
+                { input: 'Q 2,500.50', expected: 2500.50, description: 'With spaces and currency' },
+                { input: '1.500', expected: 1500, description: 'Thousand separator only' },
+                { input: '50.25', expected: 50.25, description: 'Small decimal amount' },
+                
+                // Edge cases
+                { input: '', expected: null, description: 'Empty string' },
+                { input: '0', expected: 0, description: 'Zero' },
+                { input: '0.00', expected: 0, description: 'Zero with decimals' },
+                { input: 'abc', expected: null, description: 'Invalid text' },
+                { input: 'Q', expected: null, description: 'Currency symbol only' }
+            ];
+
+            let html = '';
+            let passCount = 0;
+            
+            testCases.forEach((test, index) => {
+                const result = parsePrecio(test.input);
+                const passed = result === test.expected;
+                passCount += passed ? 1 : 0;
+                
+                html += `
+                    <div class="test-case ${passed ? 'success' : 'error'}">
+                        <strong>Test ${index + 1}:</strong> ${test.description}<br>
+                        <strong>Input:</strong> "${test.input}"<br>
+                        <strong>Expected:</strong> ${test.expected}<br>
+                        <strong>Got:</strong> ${result}<br>
+                        <strong>Status:</strong> ${passed ? 'PASS' : 'FAIL'}
+                    </div>
+                `;
+            });
+
+            html = `<div><strong>Results: ${passCount}/${testCases.length} tests passed</strong></div>` + html;
+            document.getElementById('testResults').innerHTML = html;
+        }
+    </script>
+</body>
+</html>

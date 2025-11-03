@@ -1,0 +1,272 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import Card from '../components/ui/Card.svelte';
+import Button from '../components/ui/Button.svelte';
+import { BACKEND_URL } from '../config/env';
+
+// Cargar configuración del sistema para obtener el logo
+let siteConfig = null;
+let configError = null;
+
+try {
+  const configResponse = await fetch(`${BACKEND_URL}/configuraciones/`);
+  if (configResponse.ok) {
+    siteConfig = await configResponse.json();
+  }
+} catch (error) {
+  console.error('Error cargando configuración:', error);
+  configError = error;
+}
+
+// Usar nombre de empresa dinámico o fallback
+const empresaName = siteConfig?.nombre_empresa || 'INSSA';
+const logoUrl = siteConfig?.logo_url;
+---
+
+<StoreLayout title="Nosotros - INSSA Guatemala">
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-16 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h1 class="text-4xl lg:text-5xl font-bold mb-6">
+          Conoce <span class="text-accent-300">{empresaName}</span>
+        </h1>
+        <p class="text-xl text-primary-100 max-w-3xl mx-auto">
+          Desde 2005 siendo la empresa de confianza para los habitantes de Santa Lucía Utatlán y toda Guatemala.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Historia y Misión -->
+  <section class="py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <!-- Logo/Imagen -->
+        <div class="order-2 lg:order-1">
+
+          {logoUrl && (
+            <!-- Logo de la empresa desde configuración -->
+            <div class="flex items-center justify-center h-96 bg-white rounded-lg shadow-lg border border-surface-200">
+              <img
+                src={logoUrl}
+                alt={`Logo de ${empresaName}`}
+                class="max-w-full max-h-80 object-contain p-8"
+              />
+            </div>
+          )}
+
+          {!logoUrl && (
+            <!-- Imagen por defecto cuando no hay logo -->
+            <img
+              src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop"
+              alt={`Tienda ${empresaName}`}
+              class="w-full h-96 object-cover rounded-lg shadow-lg"
+            />
+          )}
+        </div>
+
+        <!-- Contenido -->
+        <div class="order-1 lg:order-2">
+          <h2 class="text-3xl lg:text-4xl font-bold text-surface-900 mb-6">
+            Nuestra Historia
+          </h2>
+          <div class="space-y-4 text-surface-600 leading-relaxed">
+            <p>
+              <strong class="text-surface-900">{empresaName}</strong> nace en el año 2005 en el Paraje Nikajkim, Chichimuch, Santa Lucía Utatlán, Sololá en reunión de accionistas.
+            </p>
+            <p>
+              Vieron la necesidad de apoyar y fortalecer el desarrollo del pueblo utateco, poniendo desde su inicio a la disposición de su gente electrodomésticos, línea blanca y diversidad de muebles, con las marcas más prestigiosas del país.
+            </p>
+            <p>
+              <strong class="text-surface-900">{empresaName}</strong> es una empresa que se dedica a la promoción y distribución de electrodomésticos, equipo y accesorios de computación, equipo de comunicación, telefonía celular, equipo y accesorios para oficina, ropa, productos alimenticios y juguetes, así como actividades inmobiliarias como desarrollo, los cuales se apoyan en las proyecciones de las necesidades y objetivos personales del pueblo de Santa Lucía Utatlán.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Misión, Visión y Valores -->
+  <section class="py-12 lg:py-16 bg-surface-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl lg:text-4xl font-bold text-surface-900 mb-4">
+          Nuestros Principios
+        </h2>
+        <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+          Los valores que nos guían para brindar el mejor servicio a nuestros clientes
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Misión -->
+        <Card variant="outlined" class="p-8 text-center hover:shadow-lg transition-shadow">
+          <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-surface-900 mb-4">Misión</h3>
+          <p class="text-surface-600 leading-relaxed">
+            Desarrollar, generar, comercializar y distribuir una gama de productos con tecnología de punta y de calidad que superen las expectativas del cliente, brindándoles asesoría profesional en la adquisición de sus productos, logrando que las familias disfruten de una mejor calidad de vida.
+          </p>
+        </Card>
+
+        <!-- Visión -->
+        <Card variant="outlined" class="p-8 text-center hover:shadow-lg transition-shadow">
+          <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-surface-900 mb-4">Visión</h3>
+          <p class="text-surface-600 leading-relaxed">
+            Ser una empresa líder, prestigiosa y competitiva de nuestra región, que promueva el desarrollo social, facilitando la distribución de productos de alta calidad.
+          </p>
+        </Card>
+
+        <!-- Valores -->
+        <Card variant="outlined" class="p-8 text-center hover:shadow-lg transition-shadow">
+          <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-surface-900 mb-4">Valores</h3>
+          <p class="text-surface-600 leading-relaxed">
+            Honestidad, transparencia, respeto al cliente, compromiso con la calidad,
+            responsabilidad social y mejora continua son los pilares que sostienen
+            todo lo que hacemos.
+          </p>
+        </Card>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Marcas que representamos -->
+  <section class="py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl lg:text-4xl font-bold text-surface-900 mb-4">
+          Marcas que Representamos
+        </h2>
+        <p class="text-xl text-surface-600">
+          Distribuidores oficiales de las marcas más reconocidas mundialmente
+        </p>
+      </div>
+
+      <!-- Logo grid -->
+      <div class="grid grid-cols-3 md:grid-cols-6 gap-8 items-center opacity-60 hover:opacity-100 transition-opacity">
+        <div class="text-center">
+          <div class="text-4xl mb-2">🍎</div>
+          <p class="text-sm font-medium text-surface-700">Apple</p>
+        </div>
+        <div class="text-center">
+          <div class="text-4xl mb-2">📱</div>
+          <p class="text-sm font-medium text-surface-700">Samsung</p>
+        </div>
+        <div class="text-center">
+          <div class="text-4xl mb-2">📺</div>
+          <p class="text-sm font-medium text-surface-700">LG</p>
+        </div>
+        <div class="text-center">
+          <div class="text-4xl mb-2">🎮</div>
+          <p class="text-sm font-medium text-surface-700">Sony</p>
+        </div>
+        <div class="text-center">
+          <div class="text-4xl mb-2">💻</div>
+          <p class="text-sm font-medium text-surface-700">Dell</p>
+        </div>
+        <div class="text-center">
+          <div class="text-4xl mb-2">🌀</div>
+          <p class="text-sm font-medium text-surface-700">Whirlpool</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compromiso con Guatemala -->
+  <section class="py-12 lg:py-16 bg-gradient-to-br from-primary-600 to-primary-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl lg:text-4xl font-bold mb-4">
+          Nuestro Compromiso con Guatemala
+        </h2>
+        <p class="text-xl text-primary-100 max-w-3xl mx-auto">
+          Más que una empresa, somos parte de la comunidad guatemalteca
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Empleo local -->
+        <div class="text-center">
+          <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Empleo Local</h3>
+          <p class="text-primary-100">
+            Generamos empleos directos en Guatemala,
+            apoyando el crecimiento económico del país.
+          </p>
+        </div>
+
+        <!-- Responsabilidad ambiental -->
+        <div class="text-center">
+          <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9m0 9a9 9 0 01-9-9m9 9c0 5-4 9-9 9s-9-4-9-9m9 9a9 9 0 009-9" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Medio Ambiente</h3>
+          <p class="text-primary-100">
+            Programa de reciclaje de electrodomésticos y
+            manejo responsable de residuos electrónicos.
+          </p>
+        </div>
+
+        <!-- Educación -->
+        <div class="text-center">
+          <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Educación</h3>
+          <p class="text-primary-100">
+            Programas de capacitación tecnológica y
+            donaciones a instituciones educativas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Final -->
+  <section class="py-12 lg:py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <Card variant="elevated" class="p-12">
+        <h2 class="text-3xl lg:text-4xl font-bold text-surface-900 mb-6">
+          ¿Listo para ser parte de la familia {empresaName}?
+        </h2>
+        <p class="text-xl text-surface-600 mb-8 max-w-2xl mx-auto">
+          Únete a miles de guatemaltecos que ya confían en nosotros para
+          sus compras de tecnología y electrodomésticos.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button variant="primary" size="lg" href="/productos" client:load>
+            Ver productos
+          </Button>
+          <Button variant="outline" size="lg" href="/contacto" client:load>
+            Contáctanos
+          </Button>
+        </div>
+      </Card>
+    </div>
+  </section>
+</StoreLayout>

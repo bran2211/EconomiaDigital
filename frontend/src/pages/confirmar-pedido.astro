@@ -1,0 +1,664 @@
+---
+import CheckoutLayout from '../layouts/CheckoutLayout.astro';
+import ContactInfo from '../components/store/ContactInfo.svelte';
+import { BACKEND_URL, ENV_CONFIG } from '../config/env';
+
+// Importar estilos de notificaciones
+import '../styles/notifications.css';
+
+// Cargar configuración del sistema para obtener los enlaces legales
+let siteConfig = null;
+
+// Asegurar HTTPS en producción
+const apiUrl = ENV_CONFIG.isProduction
+  ? BACKEND_URL.replace('http://', 'https://')
+  : BACKEND_URL;
+
+try {
+  const configResponse = await fetch(`${apiUrl}/configuraciones/`);
+  if (configResponse.ok) {
+    siteConfig = await configResponse.json();
+  }
+} catch (error) {
+  console.error('Error cargando configuración:', error);
+}
+---
+
+<CheckoutLayout title="Confirmar Pedido" step={2} totalSteps={3}>
+  <div class="max-w-3xl mx-auto">
+
+    <!-- Encabezado -->
+    <div class="text-center mb-8">
+      <h1 class="text-2xl font-bold text-surface-900 mb-2">
+        Confirma tu pedido
+      </h1>
+      <p class="text-surface-600">
+        Revisa toda la información antes de finalizar tu compra
+      </p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-surface-200 p-6">
+
+      <!-- Información del cliente -->
+      <div class="mb-8">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4 flex items-center">
+          👤 Información de entrega
+          <button
+            type="button"
+            onclick="window.history.back()"
+            class="ml-auto text-sm text-primary-600 hover:text-primary-700"
+          >
+            Editar
+          </button>
+        </h2>
+        <div id="customer-info" class="bg-surface-50 rounded-lg p-4">
+          <!-- Se llenará con JavaScript -->
+        </div>
+      </div>
+
+      <!-- Productos del pedido -->
+      <div class="mb-8">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4">
+          📦 Productos del pedido
+        </h2>
+        <div id="order-items" class="space-y-3">
+          <!-- Se llenará con JavaScript -->
+        </div>
+      </div>
+
+      <!-- Resumen de costos -->
+      <div class="mb-8">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4">
+          💰 Resumen de costos
+        </h2>
+        <div id="cost-summary" class="bg-surface-50 rounded-lg p-4">
+          <!-- Se llenará con JavaScript -->
+        </div>
+      </div>
+
+      <!-- Método de pago -->
+      <div class="mb-8">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4">
+          💳 Método de pago
+        </h2>
+        <div id="payment-info" class="bg-surface-50 rounded-lg p-4">
+          <!-- Se llenará con JavaScript -->
+        </div>
+      </div>
+
+      <!-- Comprobante de pago (solo para transferencias) -->
+      <div id="comprobante-section" class="mb-8" style="display: none;">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4">
+          📄 Comprobante de pago
+        </h2>
+        <div id="comprobante-info" class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <!-- Se llenará con JavaScript -->
+        </div>
+      </div>
+
+      <!-- Términos y condiciones -->
+      <div class="mb-6">
+        <label class="flex items-start space-x-3">
+          <input
+            type="checkbox"
+            id="terms-checkbox"
+            class="mt-1 text-primary-600 focus:ring-primary-500"
+            required
+          />
+          <span class="text-sm text-surface-700">
+            Acepto los
+            {siteConfig?.terms_url ? (
+              <a href={siteConfig.terms_url} target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:text-primary-700 underline">términos y condiciones</a>
+            ) : (
+              <span class="text-primary-600">términos y condiciones</span>
+            )}
+            {siteConfig?.privacy_url && (
+              <>
+                y la
+                <a href={siteConfig.privacy_url} target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:text-primary-700 underline">política de privacidad</a>
+              </>
+            )}
+            y autorizo el procesamiento de mis datos personales para completar esta compra.
+          </span>
+        </label>
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          onclick="window.history.back()"
+          class="flex-1 sm:flex-none px-6 py-3 border border-surface-300 text-surface-700 rounded-md hover:bg-surface-50 transition-colors"
+        >
+          ← Volver
+        </button>
+        <button
+          type="button"
+          id="confirm-button"
+          onclick="confirmOrder()"
+          class="flex-1 px-6 py-3 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled
+        >
+          <span id="button-text">Finalizar pedido</span>
+          <span id="button-loader" class="hidden">Procesando...</span>
+        </button>
+      </div>
+
+      <!-- Información de contacto -->
+      <div class="mt-6 pt-6 border-t border-surface-200">
+        <div class="text-center text-sm text-surface-600">
+          <p class="mb-2">¿Necesitas ayuda con tu pedido?</p>
+          <div class="flex justify-center space-x-4">
+            <ContactInfo format="inline" showPhone={true} showEmail={false} showAddress={false} client:load />
+            <ContactInfo format="whatsapp-link" showPhone={true} showEmail={false} showAddress={false} client:load />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</CheckoutLayout>
+
+<script>
+  import { cartStore } from '../lib/stores/cart';
+  import { API_BASE_URL } from '../config/env';
+  import { showSuccess, showError, showWarning, showInfo } from '../lib/utils/notifications';
+
+  // Usar API_BASE_URL que maneja automáticamente desarrollo (/api) y producción (URL completa)
+  const BACKEND_URL = API_BASE_URL;
+
+  let orderData = null;
+  let cartData = null;
+
+  function loadOrderData() {
+    // Cargar datos del pedido y carrito
+    const orderJSON = localStorage.getItem('orderData');
+    const cartJSON = localStorage.getItem('comprafacil-cart');
+
+    if (!orderJSON || !cartJSON) {
+      // Si no hay datos, redirigir al inicio del checkout
+      window.location.href = '/verificar-pedido';
+      return false;
+    }
+
+    try {
+      orderData = JSON.parse(orderJSON);
+      cartData = JSON.parse(cartJSON);
+      return true;
+    } catch (error) {
+      console.error('Error parsing data:', error);
+      window.location.href = '/verificar-pedido';
+      return false;
+    }
+  }
+
+  function displayCustomerInfo() {
+    const container = document.getElementById('customer-info');
+    if (!container || !orderData) return;
+
+    const methodNames = {
+      'contraentrega': '💵 Pago contraentrega',
+      'transferencia': '🏦 Transferencia bancaria'
+    };
+
+    const methodDescriptions = {
+      'contraentrega': 'Pagarás en efectivo cuando recibas tu pedido. Sin costos adicionales.',
+      'transferencia': 'Has realizado una transferencia bancaria. Tu pedido se procesará una vez validado el comprobante.'
+    };
+
+    container.innerHTML = `
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <p class="font-medium text-surface-900">${orderData.customer.nombre}</p>
+          <p class="text-sm text-surface-600">${orderData.customer.telefono}</p>
+        </div>
+        <div>
+          <p class="text-sm text-surface-700">${orderData.customer.direccion}</p>
+          ${orderData.customer.comentarios ?
+            `<p class="text-sm text-surface-500 mt-1"><strong>Comentarios:</strong> ${orderData.customer.comentarios}</p>` :
+            ''
+          }
+        </div>
+      </div>
+    `;
+
+    // Mostrar método de pago mejorado
+    const paymentContainer = document.getElementById('payment-info');
+    if (paymentContainer) {
+      const methodName = methodNames[orderData.metodoPago] || orderData.metodoPago;
+      const methodDesc = methodDescriptions[orderData.metodoPago] || '';
+
+      paymentContainer.innerHTML = `
+        <div class="flex items-start space-x-3">
+          <div class="flex-1">
+            <p class="font-medium text-surface-900">${methodName}</p>
+            <p class="text-sm text-surface-600 mt-1">${methodDesc}</p>
+            ${orderData.metodoPago === 'transferencia' ?
+              `<p class="text-xs text-blue-600 mt-2">
+                <strong>⏱️ Tiempo de procesamiento:</strong> 24-48 horas después de validar tu comprobante
+              </p>` : ''
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // Mostrar comprobante si existe
+    displayComprobante();
+  }
+
+  function displayComprobante() {
+    const comprobanteSection = document.getElementById('comprobante-section');
+    const comprobanteInfo = document.getElementById('comprobante-info');
+
+    if (!orderData || orderData.metodoPago !== 'transferencia') {
+      comprobanteSection.style.display = 'none';
+      return;
+    }
+
+    // Mostrar sección de comprobante para transferencias
+    comprobanteSection.style.display = 'block';
+
+    if (orderData.comprobante) {
+      // Cargar el archivo desde localStorage
+      const comprobanteData = localStorage.getItem('orderComprobante');
+
+      comprobanteInfo.innerHTML = `
+        <div class="flex items-start space-x-4">
+          <div class="flex-shrink-0">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              ${orderData.comprobante.type.startsWith('image/') ?
+                '🖼️' : '📄'
+              }
+            </div>
+          </div>
+          <div class="flex-1">
+            <h4 class="font-medium text-blue-900">Comprobante subido correctamente</h4>
+            <p class="text-sm text-blue-700 mt-1">
+              <strong>Archivo:</strong> ${orderData.comprobante.name}
+            </p>
+            <p class="text-sm text-blue-700">
+              <strong>Tamaño:</strong> ${(orderData.comprobante.size / 1024).toFixed(1)} KB
+            </p>
+            ${comprobanteData && orderData.comprobante.type.startsWith('image/') ? `
+              <div class="mt-3">
+                <img src="${comprobanteData}" alt="Comprobante" class="max-w-xs max-h-32 rounded border border-blue-200 cursor-pointer" onclick="previewComprobante('${comprobanteData}')">
+                <p class="text-xs text-blue-600 mt-1">Click para ver en tamaño completo</p>
+              </div>
+            ` : ''}
+          </div>
+          <div class="flex-shrink-0">
+            <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 bg-blue-100 rounded-lg">
+          <p class="text-sm text-blue-800">
+            <strong>✅ Estado:</strong> Comprobante recibido. Nuestro equipo lo validará en las próximas 24-48 horas.
+          </p>
+          <p class="text-xs text-blue-700 mt-1">
+            Recibirás una notificación por email una vez que tu pago sea confirmado y tu pedido entre en preparación.
+          </p>
+        </div>
+      `;
+    } else {
+      comprobanteInfo.innerHTML = `
+        <div class="text-center py-4">
+          <p class="text-sm text-blue-800 font-medium">⚠️ Comprobante faltante</p>
+          <p class="text-xs text-blue-700 mt-1">
+            Para procesar tu pedido, necesitamos que subas tu comprobante de transferencia.
+          </p>
+        </div>
+      `;
+    }
+  }
+
+  // Función global para preview del comprobante
+  window.previewComprobante = function(imageSrc) {
+    // Crear modal para mostrar la imagen en tamaño completo
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50';
+    modal.innerHTML = `
+      <div class="relative max-w-4xl max-h-full p-4">
+        <img src="${imageSrc}" alt="Comprobante" class="max-w-full max-h-full object-contain rounded">
+        <button onclick="this.parentElement.parentElement.remove()" class="absolute top-2 right-2 bg-white rounded-full p-2 text-gray-600 hover:text-gray-800">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Cerrar con click fuera de la imagen
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+  };
+
+  function displayOrderItems() {
+    const container = document.getElementById('order-items');
+    if (!container || !cartData) return;
+
+    // Manejar formato anterior (array) y nuevo formato (objeto con items)
+    let items = [];
+    if (Array.isArray(cartData)) {
+      items = cartData;
+    } else if (cartData && Array.isArray(cartData.items)) {
+      items = cartData.items;
+    } else {
+      return;
+    }
+
+    if (!items || items.length === 0) return;
+
+    const formatPrice = (price) => {
+      return new Intl.NumberFormat('es-GT', {
+        style: 'currency',
+        currency: 'GTQ'
+      }).format(price / 100);
+    };
+
+    let itemsHTML = '';
+    items.forEach(item => {
+      itemsHTML += `
+        <div class="flex items-center space-x-3 p-3 border border-surface-200 rounded-lg">
+          <div class="w-16 h-16 bg-surface-200 rounded-lg overflow-hidden flex-shrink-0">
+            ${item.image ?
+              `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />` :
+              `<div class="w-full h-full flex items-center justify-center">
+                <svg class="w-8 h-8 text-surface-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>`
+            }
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-medium text-surface-900">${item.name}</h4>
+            <p class="text-sm ${item.quantity > 1 ? 'font-bold text-primary-600' : 'text-surface-600'}">
+              Cantidad: ${item.quantity}${item.quantity > 1 ? ' unidades' : ''}
+            </p>
+            ${item.variant && (item.variant.size || item.variant.color) ?
+              `<p class="text-xs text-surface-500">
+                ${item.variant.size ? `Talla: ${item.variant.size}` : ''}
+                ${item.variant.color ? ` Color: ${item.variant.color}` : ''}
+              </p>` : ''
+            }
+          </div>
+          <div class="text-right">
+            <p class="font-medium text-surface-900">${formatPrice(item.price * item.quantity)}</p>
+            <p class="text-sm text-surface-600">${formatPrice(item.price)} c/u</p>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = itemsHTML;
+  }
+
+  function displayCostSummary() {
+    const container = document.getElementById('cost-summary');
+    if (!container || !cartData) return;
+
+    // Calcular subtotal dependiendo del formato
+    let subtotal = 0;
+    if (Array.isArray(cartData)) {
+      // Formato anterior: array de items
+      subtotal = cartData.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    } else if (cartData && typeof cartData.total === 'number') {
+      // Formato nuevo: objeto con total
+      subtotal = cartData.total;
+    } else if (cartData && Array.isArray(cartData.items)) {
+      // Formato nuevo pero sin total calculado
+      subtotal = cartData.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    }
+    const shippingThreshold = 15000; // Q150.00 en centavos
+    const shippingCost = 2500; // Q25.00 en centavos
+    const isEligibleForFreeShipping = subtotal >= shippingThreshold;
+    const shipping = isEligibleForFreeShipping ? 0 : shippingCost;
+    const total = subtotal + shipping;
+
+    const formatPrice = (price) => {
+      return new Intl.NumberFormat('es-GT', {
+        style: 'currency',
+        currency: 'GTQ'
+      }).format(price / 100);
+    };
+
+    container.innerHTML = `
+      <div class="space-y-2">
+        <div class="flex justify-between">
+          <span class="text-surface-600">Subtotal</span>
+          <span class="font-medium">${formatPrice(subtotal)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-surface-600">Envío</span>
+          <span class="font-medium ${isEligibleForFreeShipping ? 'text-success-600' : ''}">
+            ${isEligibleForFreeShipping ? 'Gratis' : formatPrice(shipping)}
+          </span>
+        </div>
+        <div class="border-t border-surface-300 pt-2">
+          <div class="flex justify-between">
+            <span class="text-lg font-semibold">Total</span>
+            <span class="text-xl font-bold text-primary-600">${formatPrice(total)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Habilitar botón cuando se acepten los términos
+  function toggleConfirmButton() {
+    const termsCheckbox = document.getElementById('terms-checkbox');
+    const confirmButton = document.getElementById('confirm-button');
+
+    if (confirmButton) {
+      confirmButton.disabled = !termsCheckbox.checked;
+    }
+  }
+
+  // Función global para confirmar pedido (disponible para onclick)
+  window.confirmOrder = async function() {
+    // VERIFICAR localStorage ANTES de empezar
+    const checkComprobante = localStorage.getItem('orderComprobante');
+
+    const termsCheckbox = document.getElementById('terms-checkbox');
+    const confirmButton = document.getElementById('confirm-button');
+    const buttonText = document.getElementById('button-text');
+    const buttonLoader = document.getElementById('button-loader');
+
+    if (!termsCheckbox.checked) {
+      showWarning('Debes aceptar los términos y condiciones para continuar.');
+      return;
+    }
+
+    // Mostrar estado de carga
+    confirmButton.disabled = true;
+    buttonText.classList.add('hidden');
+    buttonLoader.classList.remove('hidden');
+
+    try {
+      // Verificar autenticación
+      const token = localStorage.getItem('clienteToken');
+      if (!token) {
+        showError('Debes iniciar sesión para completar tu pedido.');
+        setTimeout(() => {
+          window.location.href = '/login?redirect=/confirmar-pedido';
+        }, 2000);
+        return;
+      }
+
+      // Sincronizar carrito ANTES de procesar
+      await cartStore.syncWithBackend();
+
+      // Preparar datos del checkout
+      const checkoutData = {
+        nombre: orderData.customer.nombre,
+        telefono: orderData.customer.telefono,
+        direccion: orderData.customer.direccion,
+        comentarios: orderData.customer.comentarios || '',
+        metodo_pago: orderData.metodoPago
+      };
+
+      // Llamar al endpoint de procesamiento
+      const response = await fetch(`${BACKEND_URL}/checkout/procesar`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(checkoutData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // Pedido creado exitosamente
+        showSuccess('¡Pedido procesado exitosamente!');
+        const finalOrder = {
+          ...result,
+          confirmedAt: new Date().toISOString(),
+          // Incluir datos del cliente y carrito para la página de confirmación
+          customer: orderData.customer,
+          metodoPago: orderData.metodoPago,
+          cart: cartData || JSON.parse(localStorage.getItem('comprafacil-cart') || '{"items":[], "total": 0}')
+        };
+
+        // Si es transferencia y hay comprobante, subirlo al backend
+        const pedidoId = result.data?.pedido_id || result.pedido_id;
+
+        if (orderData.metodoPago === 'transferencia' && orderData.comprobante) {
+          try {
+            sessionStorage.setItem('debug_subiendo_comprobante', 'true');
+
+            // VERIFICAR QUÉ HAY EN LOCALSTORAGE AHORA
+            // Obtener el archivo del localStorage
+            const comprobanteData = localStorage.getItem('orderComprobante');
+
+            if (comprobanteData && pedidoId) {
+              // Convertir base64 a blob
+              const byteCharacters = atob(comprobanteData.split(',')[1]);
+              const byteNumbers = new Array(byteCharacters.length);
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+              }
+              const byteArray = new Uint8Array(byteNumbers);
+              const blob = new Blob([byteArray], { type: orderData.comprobante.type });
+
+              // Crear FormData para envío
+              const formData = new FormData();
+              formData.append('archivo', blob, orderData.comprobante.name);
+
+              // Subir comprobante
+              const comprobanteResponse = await fetch(`${BACKEND_URL}/pedidos/${pedidoId}/comprobante`, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${token}`
+                },
+                body: formData
+              });
+
+              const comprobanteResult = await comprobanteResponse.json();
+
+              if (comprobanteResponse.ok) {
+                sessionStorage.setItem('debug_comprobante_ok', 'true');
+                finalOrder.comprobante_subido = true;
+              } else {
+                console.warn('⚠️ Error subiendo comprobante, pero pedido creado');
+                sessionStorage.setItem('debug_comprobante_error', comprobanteResult.error || 'Error desconocido');
+              }
+            } else {
+              console.error('❌ No hay comprobanteData o pedido_id');
+              sessionStorage.setItem('debug_no_data', 'true');
+            }
+          } catch (comprobanteError) {
+            console.error('❌ Error subiendo comprobante:', comprobanteError);
+            sessionStorage.setItem('debug_exception', comprobanteError.message);
+            // No fallar el proceso principal
+          }
+        } else {
+          sessionStorage.setItem('debug_no_condiciones', JSON.stringify({
+            metodoPago: orderData.metodoPago,
+            tieneComprobante: !!orderData.comprobante
+          }));
+        }
+
+        localStorage.setItem('confirmedOrder', JSON.stringify(finalOrder));
+
+        // Limpiar carrito local INMEDIATAMENTE después del checkout exitoso
+        cartStore.clear();
+
+        // Limpiar datos del proceso DESPUÉS de subir comprobante
+        localStorage.removeItem('orderData');
+        localStorage.removeItem('orderComprobante');
+
+        // Ir al paso final
+        window.location.href = '/pedido-confirmado';
+      } else {
+        // Error en la creación del pedido
+        throw new Error(result.detail || 'Error al procesar el pedido');
+      }
+
+    } catch (error) {
+      console.error('Error al confirmar pedido:', error);
+
+      // Mostrar error al usuario con notificación bonita
+      let errorMessage = 'Error al procesar tu pedido. Por favor, intenta nuevamente.';
+      let shouldClearCart = false;
+
+      if (error.message) {
+        // Parsear mensaje del backend para hacerlo más amigable
+        if (error.message.includes('stock insuficiente') || error.message.includes('Stock insuficiente')) {
+          errorMessage = error.message.replace('Stock insuficiente: ', '');
+          showError(`Stock insuficiente: ${errorMessage}. El carrito será limpiado para que puedas empezar de nuevo.`, 7000);
+          shouldClearCart = true; // Limpiar carrito en caso de stock insuficiente
+        } else if (error.message.includes('carrito vacío')) {
+          errorMessage = 'Tu carrito está vacío. Por favor agrega productos antes de continuar.';
+          showWarning(errorMessage, 5000);
+          setTimeout(() => {
+            window.location.href = '/productos';
+          }, 2000);
+        } else {
+          showError(error.message, 7000);
+        }
+      } else {
+        showError(errorMessage, 5000);
+      }
+
+      // Limpiar carrito si es necesario (ej. stock insuficiente)
+      if (shouldClearCart) {
+        // Limpiar carrito tanto en frontend como en backend
+        await cartStore.clearBackend();
+
+        // Esperar un momento y redirigir al carrito/productos
+        setTimeout(() => {
+          window.location.href = '/productos';
+        }, 3000);
+      }
+
+      // Restaurar botón
+      confirmButton.disabled = false;
+      buttonText.classList.remove('hidden');
+      buttonLoader.classList.add('hidden');
+    }
+  };
+
+  // Inicializar página
+  document.addEventListener('DOMContentLoaded', () => {
+    if (loadOrderData()) {
+      displayCustomerInfo();
+      displayOrderItems();
+      displayCostSummary();
+
+      // Event listener para checkbox
+      const termsCheckbox = document.getElementById('terms-checkbox');
+      if (termsCheckbox) {
+        termsCheckbox.addEventListener('change', toggleConfirmButton);
+      }
+    }
+  });
+</script>

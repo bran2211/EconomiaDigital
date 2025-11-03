@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Ventas Pendientes de Validación">
+  <div id="pendientes-validacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesValidacionPage from '../../../components/PendientesValidacionPage.svelte';
+
+  new PendientesValidacionPage({
+    target: document.getElementById('pendientes-validacion-page')!,
+  });
+</script>

@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Usuarios">
+  <div id="usuarios-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import UsuariosPage from '../../components/UsuariosPage.svelte';
+  
+  new UsuariosPage({
+    target: document.getElementById('usuarios-page')!,
+  });
+</script>

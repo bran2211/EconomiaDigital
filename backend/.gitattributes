@@ -1,0 +1,28 @@
+# Configuración de Git para saltos de línea
+# Previene problemas de CRLF en scripts de shell
+
+# Scripts de shell siempre con LF (Unix)
+*.sh text eol=lf
+
+# Python siempre con LF
+*.py text eol=lf
+
+# Archivos de configuración con LF
+Dockerfile text eol=lf
+docker-entrypoint.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ini text eol=lf
+
+# Archivos de texto normales
+*.md text
+*.txt text
+
+# Archivos binarios
+*.pem binary
+*.key binary
+*.crt binary
+*.p12 binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary

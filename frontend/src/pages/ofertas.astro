@@ -1,0 +1,149 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import OfertasGrid from '../components/store/OfertasGrid.svelte';
+import CountdownTimer from '../components/ui/CountdownTimer.svelte';
+import Card from '../components/ui/Card.svelte';
+import Badge from '../components/ui/Badge.svelte';
+import Button from '../components/ui/Button.svelte';
+
+// Fecha de finalización de ofertas - Fin de semana (domingo a las 23:59)
+const now = new Date();
+const daysUntilSunday = (7 - now.getDay()) % 7 || 7; // Si es domingo, usar el próximo domingo
+const offerEndDate = new Date();
+offerEndDate.setDate(now.getDate() + daysUntilSunday);
+offerEndDate.setHours(23, 59, 59, 999);
+const offerEndDateISO = offerEndDate.toISOString();
+
+// Meta tags for SEO
+const pageTitle = '🔥 Ofertas Especiales - CompraFácil';
+const pageDescription = 'Descubre las mejores ofertas y descuentos en CompraFácil. Productos con hasta 50% de descuento. ¡Aprovecha nuestras ofertas limitadas!';
+---
+
+<StoreLayout title={pageTitle} description={pageDescription}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Hero Section con Timer -->
+    <div class="relative mb-12">
+      <div class="bg-gradient-to-r from-red-600 via-red-700 to-orange-600 rounded-2xl p-8 lg:p-12 text-white overflow-hidden">
+        <!-- Background decoration -->
+        <div class="absolute inset-0 bg-black bg-opacity-20"></div>
+        <div class="absolute -top-4 -right-4 w-32 h-32 bg-white bg-opacity-10 rounded-full"></div>
+        <div class="absolute -bottom-8 -left-8 w-24 h-24 bg-white bg-opacity-10 rounded-full"></div>
+
+        <div class="relative z-10">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div class="mb-8 lg:mb-0 lg:flex-1">
+              <div class="flex items-center mb-4">
+                <Badge variant="accent" size="sm" class="bg-yellow-400 text-yellow-900">🔥 OFERTAS ESPECIALES</Badge>
+              </div>
+              <h1 class="text-4xl lg:text-6xl font-bold mb-4">
+                Ofertas increíbles
+              </h1>
+              <p class="text-xl lg:text-2xl text-red-100 mb-6">
+                Hasta <span class="font-bold text-yellow-300">50% de descuento</span> en productos seleccionados
+              </p>
+              <p class="text-red-200 text-lg">
+                ⚡ Envío gratis • 💳 Pago contraentrega • 🛡️ Garantía incluida
+              </p>
+            </div>
+
+            <div class="lg:flex-shrink-0 lg:ml-8">
+              <div class="text-center mb-6">
+                <h2 class="text-xl font-semibold mb-4 text-red-100">
+                  ⏰ Ofertas de fin de semana
+                </h2>
+                <CountdownTimer
+                  endDate={offerEndDateISO}
+                  variant="default"
+                  size="lg"
+                  client:load
+                />
+              </div>
+              <div class="text-center">
+                <p class="text-sm text-red-200">
+                  ¡Válidas hasta el domingo a las 11:59 PM!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Grid de ofertas dinámico -->
+    <div class="mb-16">
+      <OfertasGrid
+        titulo="🛍️ Productos en oferta"
+        subtitulo="Descubre nuestras mejores ofertas disponibles"
+        soloVigentes={true}
+        limit={24}
+        client:load
+      />
+    </div>
+
+    <!-- Sección de beneficios -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <Card variant="elevated" shadow="sm" padding="lg" class="text-center">
+        <div class="text-4xl mb-4">⚡</div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Envío gratis</h3>
+        <p class="text-gray-600">En compras mayores a Q100</p>
+      </Card>
+
+      <Card variant="elevated" shadow="sm" padding="lg" class="text-center">
+        <div class="text-4xl mb-4">🔒</div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Compra segura</h3>
+        <p class="text-gray-600">Protección total en tus pagos</p>
+      </Card>
+
+      <Card variant="elevated" shadow="sm" padding="lg" class="text-center">
+        <div class="text-4xl mb-4">🎯</div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Ofertas exclusivas</h3>
+        <p class="text-gray-600">Los mejores precios garantizados</p>
+      </Card>
+    </div>
+
+    <!-- Información adicional -->
+    <section>
+      <Card variant="elevated" shadow="lg" padding="lg" class="bg-gradient-to-r from-purple-50 to-pink-50">
+        <div class="text-center max-w-3xl mx-auto">
+          <h2 class="text-3xl font-bold text-gray-900 mb-4">
+            🔥 ¡Las mejores ofertas te están esperando!
+          </h2>
+          <p class="text-gray-600 mb-8 text-lg">
+            Aprovecha nuestros descuentos especiales y encuentra productos de calidad
+            al mejor precio. Ofertas limitadas y stock disponible.
+          </p>
+
+          <!-- Beneficios -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+            <div class="flex items-center justify-center space-x-2 text-gray-600">
+              <span class="text-green-600">✅</span>
+              <span>Ofertas verificadas</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2 text-gray-600">
+              <span class="text-green-600">✅</span>
+              <span>Precios garantizados</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2 text-gray-600">
+              <span class="text-green-600">✅</span>
+              <span>Envío gratis incluido</span>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </section>
+
+  </div>
+</StoreLayout>
+
+<style>
+  /* Estilos adicionales si son necesarios */
+  .hero-bg {
+    background: linear-gradient(135deg, #dc2626 0%, #ea580c 50%, #f59e0b 100%);
+  }
+
+  /* Animaciones suaves */
+  .transition-all {
+    transition: all 0.3s ease;
+  }
+</style>

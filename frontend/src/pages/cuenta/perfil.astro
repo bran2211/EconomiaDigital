@@ -1,0 +1,376 @@
+---
+import ClienteAccountLayout from '../../layouts/ClienteAccountLayout.astro';
+---
+
+<ClienteAccountLayout title="Mi perfil - CompraFácil" description="Edita tu información personal">
+  <!-- Header de la página -->
+  <div class="px-6 py-4 border-b border-surface-200">
+    <h1 class="text-xl font-semibold text-surface-900">Mi perfil</h1>
+    <p class="text-sm text-surface-600 mt-1">Administra tu información personal y datos de contacto</p>
+  </div>
+
+  <!-- Contenido -->
+  <div class="p-6">
+    <!-- Información personal -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-lg font-medium text-surface-900">Información personal</h2>
+        <button
+          id="edit-toggle-btn"
+          onclick="toggleEditMode()"
+          class="inline-flex items-center px-3 py-2 border border-surface-300 rounded-md text-sm font-medium text-surface-700 bg-white hover:bg-surface-50 transition-colors"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span id="edit-toggle-text">Editar</span>
+        </button>
+      </div>
+
+      <form id="profile-form" class="space-y-6">
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Nombres -->
+          <div>
+            <label for="nombres" class="block text-sm font-medium text-surface-700 mb-2">
+              Nombres *
+            </label>
+            <input
+              type="text"
+              id="nombres"
+              name="nombres"
+              required
+              class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-surface-100 disabled:cursor-not-allowed"
+              disabled
+            />
+          </div>
+
+          <!-- Apellidos -->
+          <div>
+            <label for="apellidos" class="block text-sm font-medium text-surface-700 mb-2">
+              Apellidos *
+            </label>
+            <input
+              type="text"
+              id="apellidos"
+              name="apellidos"
+              required
+              class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-surface-100 disabled:cursor-not-allowed"
+              disabled
+            />
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-sm font-medium text-surface-700 mb-2">
+            Correo electrónico *
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-surface-100 disabled:cursor-not-allowed"
+            disabled
+          />
+          <p class="text-xs text-surface-500 mt-1">
+            El email es usado para iniciar sesión y recibir notificaciones
+          </p>
+        </div>
+
+        <!-- Teléfono -->
+        <div>
+          <label for="telefono" class="block text-sm font-medium text-surface-700 mb-2">
+            Teléfono *
+          </label>
+          <input
+            type="tel"
+            id="telefono"
+            name="telefono"
+            required
+            class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-surface-100 disabled:cursor-not-allowed"
+            disabled
+            placeholder="5555-1234"
+          />
+        </div>
+
+        <!-- Dirección -->
+        <div>
+          <label for="direccion" class="block text-sm font-medium text-surface-700 mb-2">
+            Dirección
+          </label>
+          <textarea
+            id="direccion"
+            name="direccion"
+            rows="3"
+            class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-surface-100 disabled:cursor-not-allowed"
+            disabled
+            placeholder="Tu dirección completa (opcional)"
+          ></textarea>
+        </div>
+
+        <!-- Botones de acción (ocultos inicialmente) -->
+        <div id="action-buttons" class="flex flex-col sm:flex-row gap-3 pt-4" style="display: none;">
+          <button
+            type="submit"
+            id="save-btn"
+            class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Guardar cambios</span>
+          </button>
+          <button
+            type="button"
+            onclick="cancelEdit()"
+            class="inline-flex items-center justify-center px-4 py-2 border border-surface-300 rounded-md shadow-sm text-sm font-medium text-surface-700 bg-white hover:bg-surface-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Cambio de contraseña -->
+    <div class="border-t border-surface-200 pt-8">
+      <h2 class="text-lg font-medium text-surface-900 mb-6">Cambiar contraseña</h2>
+
+      <form id="password-form" class="max-w-md space-y-4">
+        <div>
+          <label for="current-password" class="block text-sm font-medium text-surface-700 mb-2">
+            Contraseña actual *
+          </label>
+          <input
+            type="password"
+            id="current-password"
+            name="current-password"
+            required
+            class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label for="new-password" class="block text-sm font-medium text-surface-700 mb-2">
+            Nueva contraseña *
+          </label>
+          <input
+            type="password"
+            id="new-password"
+            name="new-password"
+            required
+            class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label for="confirm-password" class="block text-sm font-medium text-surface-700 mb-2">
+            Confirmar nueva contraseña *
+          </label>
+          <input
+            type="password"
+            id="confirm-password"
+            name="confirm-password"
+            required
+            class="w-full px-3 py-2 border border-surface-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Cambiar contraseña
+        </button>
+      </form>
+    </div>
+
+    <!-- Información adicional -->
+    <div class="border-t border-surface-200 pt-8 mt-8">
+      <h2 class="text-lg font-medium text-surface-900 mb-4">Información de cuenta</h2>
+
+      <div class="bg-surface-50 rounded-lg p-4">
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <span class="font-medium text-surface-700">Cuenta creada:</span>
+            <span id="created-date" class="text-surface-600 ml-2">--</span>
+          </div>
+          <div>
+            <span class="font-medium text-surface-700">Estado:</span>
+            <span id="account-status" class="text-surface-600 ml-2">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ClienteAccountLayout>
+
+<script>
+  import { clienteAuth } from '../../lib/stores/clienteAuth';
+
+  let cliente = null;
+  let originalData = {};
+  let isEditMode = false;
+
+  // Suscribirse a cambios en la autenticación
+  clienteAuth.subscribe(auth => {
+    cliente = auth.cliente;
+    if (cliente) {
+      loadProfileData();
+    }
+  });
+
+  function loadProfileData() {
+    if (!cliente) return;
+
+    // Guardar datos originales
+    originalData = { ...cliente };
+
+    // Llenar formulario
+    document.getElementById('nombres').value = cliente.nombres || '';
+    document.getElementById('apellidos').value = cliente.apellidos || '';
+    document.getElementById('email').value = cliente.email || '';
+    document.getElementById('telefono').value = cliente.telefono || '';
+    document.getElementById('direccion').value = cliente.direccion || '';
+
+    // Información adicional
+    const createdDate = new Date(cliente.created_at).toLocaleDateString('es-GT', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    document.getElementById('created-date').textContent = createdDate;
+
+    const statusElement = document.getElementById('account-status');
+    if (cliente.is_status) {
+      statusElement.innerHTML = '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Activa</span>';
+    } else {
+      statusElement.innerHTML = '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Inactiva</span>';
+    }
+  }
+
+  function toggleEditMode() {
+    isEditMode = !isEditMode;
+
+    const inputs = document.querySelectorAll('#profile-form input, #profile-form textarea');
+    const toggleBtn = document.getElementById('edit-toggle-btn');
+    const toggleText = document.getElementById('edit-toggle-text');
+    const actionButtons = document.getElementById('action-buttons');
+
+    inputs.forEach(input => {
+      if (input.id !== 'email') { // Email no editable
+        input.disabled = !isEditMode;
+      }
+    });
+
+    if (isEditMode) {
+      toggleText.textContent = 'Cancelar';
+      toggleBtn.classList.remove('border-surface-300', 'text-surface-700');
+      toggleBtn.classList.add('border-red-300', 'text-red-700');
+      actionButtons.style.display = 'flex';
+    } else {
+      toggleText.textContent = 'Editar';
+      toggleBtn.classList.remove('border-red-300', 'text-red-700');
+      toggleBtn.classList.add('border-surface-300', 'text-surface-700');
+      actionButtons.style.display = 'none';
+      loadProfileData(); // Restaurar datos originales
+    }
+  }
+
+  window.toggleEditMode = toggleEditMode;
+
+  function cancelEdit() {
+    toggleEditMode();
+  }
+
+  window.cancelEdit = cancelEdit;
+
+  // Manejar envío del formulario de perfil
+  document.getElementById('profile-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const data = {
+      nombres: formData.get('nombres'),
+      apellidos: formData.get('apellidos'),
+      telefono: formData.get('telefono'),
+      direccion: formData.get('direccion')
+    };
+
+    try {
+      // Simular actualización exitosa
+      const saveBtn = document.getElementById('save-btn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<svg class="animate-spin w-4 h-4 mr-2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v8z" opacity="0.75"/></svg>Guardando...';
+
+      // Simular delay de API
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      // Actualizar store local
+      const updatedCliente = { ...cliente, ...data };
+      clienteAuth.updateCliente(updatedCliente);
+
+      // Mostrar éxito y salir del modo edición
+      window.showToast('Perfil actualizado correctamente', 'success');
+      toggleEditMode();
+
+    } catch (error) {
+      console.error('Error actualizando perfil:', error);
+      window.showToast('Error al actualizar el perfil. Intenta nuevamente.', 'error');
+    } finally {
+      const saveBtn = document.getElementById('save-btn');
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>Guardar cambios';
+    }
+  });
+
+  // Manejar cambio de contraseña
+  document.getElementById('password-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const currentPassword = formData.get('current-password');
+    const newPassword = formData.get('new-password');
+    const confirmPassword = formData.get('confirm-password');
+
+    // Validaciones
+    if (newPassword !== confirmPassword) {
+      window.showToast('Las contraseñas no coinciden', 'error');
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      window.showToast('La nueva contraseña debe tener al menos 6 caracteres', 'error');
+      return;
+    }
+
+    try {
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<svg class="animate-spin w-4 h-4 mr-2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v8z" opacity="0.75"/></svg>Cambiando...';
+
+      // Simular delay de API
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      // Mostrar éxito y limpiar formulario
+      window.showToast('Contraseña cambiada correctamente', 'success');
+      this.reset();
+
+    } catch (error) {
+      console.error('Error cambiando contraseña:', error);
+      window.showToast('Error al cambiar la contraseña. Intenta nuevamente.', 'error');
+    } finally {
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>Cambiar contraseña';
+    }
+  });
+
+  // Inicializar
+  document.addEventListener('DOMContentLoaded', () => {
+    clienteAuth.init();
+  });
+</script>

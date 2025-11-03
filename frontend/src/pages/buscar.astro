@@ -1,0 +1,39 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import SearchResults from '../components/store/SearchResults.svelte';
+import Breadcrumbs from '../components/ui/Breadcrumbs.svelte';
+import { catalogAPI } from '../lib/api/catalog';
+
+const url = new URL(Astro.request.url);
+const query = url.searchParams.get('q') || '';
+
+// Breadcrumbs para navegación
+const breadcrumbs = [
+  { label: 'Inicio', href: '/' },
+  { label: query ? `Buscar: ${query}` : 'Buscar productos' }
+];
+
+const title = query ? `Buscar: ${query} | INSSA` : 'Buscar productos | INSSA';
+const description = query ?
+  `Resultados de búsqueda para "${query}" en INSSA. Encuentra los mejores electrodomésticos con envío gratis en Guatemala.` :
+  'Busca productos en el catálogo de INSSA. Electrodomésticos de calidad con envío gratis en Guatemala.';
+---
+
+<StoreLayout title={title} description={description}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Breadcrumbs -->
+    <div class="mb-6">
+      <Breadcrumbs items={breadcrumbs} client:load />
+    </div>
+
+    <!-- Componente de resultados de búsqueda -->
+    <SearchResults
+      searchTerm={query}
+      maxResults={50}
+      showAddToCart={true}
+      client:load
+    />
+
+  </div>
+</StoreLayout>

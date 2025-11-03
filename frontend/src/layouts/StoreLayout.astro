@@ -1,0 +1,164 @@
+---
+import Header from '../components/store/Header.svelte';
+import NotificationToast from '../components/NotificationToast.svelte';
+
+export interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  keywords?: string;
+  canonical?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = "INSSA - Más que un servicio, una solución a su vida. Electrodomésticos y hogar con envío gratis en Guatemala.",
+  image,
+  keywords = "inssa guatemala, electrodomésticos guatemala, envío gratis, pago contraentrega, soluciones guatemala",
+  canonical,
+  noindex = false
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-GT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO -->
+    <title>{title} | INSSA - Más que un servicio, una solución a su vida</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={`${title} | INSSA Guatemala`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_GT" />
+    <meta property="og:site_name" content="INSSA Guatemala" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {image && <meta property="og:image" content={image} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${title} | INSSA Guatemala`} />
+    <meta name="twitter:description" content={description} />
+    {image && <meta name="twitter:image" content={image} />}
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "INSSA Guatemala",
+        "description": "Más que un servicio, una solución a su vida. Electrodomésticos y hogar con envío gratis en Guatemala.",
+        "url": "https://inssa.com.gt",
+        "logo": "https://inssa.com.gt/logo.png",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "GT",
+          "addressLocality": "Guatemala"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "Customer Service",
+          "availableLanguage": "Spanish"
+        }
+      }
+    </script>
+
+    <!-- Preload critical resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Mobile optimizations -->
+    <meta name="theme-color" content="#0303b5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  </head>
+  <body class="bg-surface-50 text-surface-900 antialiased">
+    <!-- Skip link para accesibilidad -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-md z-50">
+      Ir al contenido principal
+    </a>
+
+    <!-- Header -->
+    <Header client:load />
+
+    <!-- Main content -->
+    <main id="main-content" class="min-h-screen">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface-800 text-surface-100 mt-16">
+      <div id="store-footer">
+        <!-- Footer content will be inserted here -->
+      </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <NotificationToast client:load />
+
+    <!-- Scripts -->
+    <script>
+      // Importar el store de historial de navegación
+      import { navigationHistoryStore } from '../lib/stores/navigationHistory';
+
+      // Función para detectar categoría de página
+      function detectPageCategory() {
+        const path = window.location.pathname;
+
+        if (path.includes('/productos/')) return 'Producto';
+        if (path.includes('/productos')) return 'Productos';
+        if (path.includes('/categorias/')) return 'Categoría';
+        if (path.includes('/tienda')) return 'Tienda';
+        if (path.includes('/favoritos')) return 'Favoritos';
+        if (path.includes('/comparar')) return 'Comparación';
+        if (path.includes('/carrito')) return 'Carrito';
+        if (path.includes('/historial')) return 'Historial';
+        if (path.includes('/panel')) return 'Panel';
+        if (path === '/') return 'Inicio';
+
+        return 'Otro';
+      }
+
+      // Función para obtener información de la página
+      function getPageInfo() {
+        const title = document.title.replace(' | INSSA - Más que un servicio, una solución a su vida', '');
+        const description = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+        const image = document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
+
+        return {
+          url: window.location.pathname + window.location.search,
+          title: title,
+          description: description,
+          category: detectPageCategory(),
+          image: image
+        };
+      }
+
+      // Registrar visita cuando la página esté completamente cargada
+      document.addEventListener('DOMContentLoaded', () => {
+        // Esperar un momento para que todos los elementos se carguen
+        setTimeout(() => {
+          const pageInfo = getPageInfo();
+
+          try {
+            navigationHistoryStore.addVisit(pageInfo);
+          } catch (error) {
+            console.debug('Navigation history tracking:', error.message);
+          }
+        }, 500);
+      });
+
+      // Analytics, error tracking, etc. se pueden agregar aquí
+    </script>
+  </body>
+</html>

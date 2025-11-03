@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Sucursales">
+  <div id="sucursales-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import SucursalesPage from '../components/SucursalesPage.svelte';
+  
+  new SucursalesPage({
+    target: document.getElementById('sucursales-page')!,
+  });
+</script>

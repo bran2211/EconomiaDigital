@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Nueva Devolución">
+  <div id="create-devolucion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import CreateDevolucionPage from '../../../components/CreateDevolucionPage.svelte';
+
+  new CreateDevolucionPage({
+    target: document.getElementById('create-devolucion-page')!,
+  });
+</script>

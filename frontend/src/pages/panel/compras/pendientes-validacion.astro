@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Compras Pendientes de Validación">
+  <div id="compras-pendientes-validacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesValidacionComprasPage from '../../../components/PendientesValidacionComprasPage.svelte';
+
+  new PendientesValidacionComprasPage({
+    target: document.getElementById('compras-pendientes-validacion-page')!,
+  });
+</script>

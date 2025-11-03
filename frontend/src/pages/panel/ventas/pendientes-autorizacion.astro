@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Ventas Pendientes de Autorización">
+  <div id="pendientes-autorizacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesAutorizacionPage from '../../../components/PendientesAutorizacionPage.svelte';
+
+  new PendientesAutorizacionPage({
+    target: document.getElementById('pendientes-autorizacion-page')!,
+  });
+</script>

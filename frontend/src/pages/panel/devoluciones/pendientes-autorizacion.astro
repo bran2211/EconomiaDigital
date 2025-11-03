@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Devoluciones Pendientes de Autorización">
+  <div id="pendientes-autorizacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesAutorizacionDevolucionesPage from '../../../components/PendientesAutorizacionDevolucionesPage.svelte';
+
+  new PendientesAutorizacionDevolucionesPage({
+    target: document.getElementById('pendientes-autorizacion-page')!,
+  });
+</script>

@@ -1,0 +1,8 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+import PerfilPage from '../../components/PerfilPage.svelte';
+---
+
+<AuthenticatedLayout title="Mi Perfil - CompraFácil">
+  <PerfilPage client:load />
+</AuthenticatedLayout>

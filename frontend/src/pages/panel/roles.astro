@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Roles">
+  <div id="roles-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import RolesPage from '../../components/RolesPage.svelte';
+
+  new RolesPage({
+    target: document.getElementById('roles-page')!,
+  });
+</script>

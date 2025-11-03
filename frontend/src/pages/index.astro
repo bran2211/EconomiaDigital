@@ -1,0 +1,14 @@
+---
+// Redirect to tienda page
+---
+
+<script>
+  // Redirección única con JavaScript
+  window.location.replace('/tienda');
+</script>
+
+<!-- Meta refresh solo como fallback si JavaScript está deshabilitado -->
+<noscript>
+  <meta http-equiv="refresh" content="0; url=/tienda">
+  <p>Redirigiendo a <a href="/tienda">la tienda</a>...</p>
+</noscript>

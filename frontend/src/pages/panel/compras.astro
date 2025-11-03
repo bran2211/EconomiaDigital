@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Compras">
+  <div id="compras-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ComprasPage from '../../components/ComprasPage.svelte';
+
+  new ComprasPage({
+    target: document.getElementById('compras-page')!,
+  });
+</script>

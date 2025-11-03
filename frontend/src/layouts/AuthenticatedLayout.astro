@@ -1,0 +1,85 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-gray-50/50">
+    <!-- Main App Container -->
+    <div class="min-h-screen">
+      <div class="min-h-screen">
+        <!-- Sidebar -->
+        <div id="sidebar-container">
+          <!-- Sidebar will be inserted here -->
+        </div>
+        
+        <!-- Main content area with sidebar offset -->
+        <div class="lg:pl-64">
+          <!-- Page content -->
+          <main class="p-6" id="main-content">
+            <slot />
+          </main>
+        </div>
+        
+        <!-- Auth Guard Component (will control authentication state) -->
+        <div id="auth-guard"></div>
+      </div>
+    </div>
+
+    <!-- Notification container -->
+    <div id="notifications" class="fixed top-4 right-4 z-50"></div>
+  </body>
+</html>
+
+<style is:global>
+  @import "../styles/global.css";
+</style>
+
+<script>
+  // This script will initialize the Svelte components when the page loads
+  import AuthGuard from '../components/AuthGuard.svelte';
+  import Sidebar from '../components/Sidebar.svelte';
+  import NotificationToast from '../components/NotificationToast.svelte';
+  import { authStore } from '../lib/stores/auth';
+
+  // Auth store is now auto-initialized when imported (see auth.ts)
+
+  // Initialize components when DOM is loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Sidebar
+    const sidebarElement = document.getElementById('sidebar-container');
+    if (sidebarElement) {
+      new Sidebar({
+        target: sidebarElement
+      });
+    }
+
+    // Initialize Auth Guard (this will control the main content area)
+    const authGuardElement = document.getElementById('auth-guard');
+    if (authGuardElement) {
+      new AuthGuard({
+        target: authGuardElement,
+        props: {}
+      });
+    }
+
+    // Initialize Notifications
+    const notificationsElement = document.getElementById('notifications');
+    if (notificationsElement) {
+      new NotificationToast({
+        target: notificationsElement
+      });
+    }
+  });
+</script>

@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Clientes">
+  <div id="clientes-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ClientesPage from '../../components/ClientesPage.svelte';
+  
+  new ClientesPage({
+    target: document.getElementById('clientes-page')!,
+  });
+</script>

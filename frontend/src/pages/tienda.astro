@@ -1,0 +1,605 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import HeroBanner from '../components/store/HeroBanner.svelte';
+import HeroCarousel from '../components/store/HeroCarousel.svelte';
+import ProductCarousel from '../components/store/ProductCarousel.svelte';
+import OffersSection from '../components/store/OffersSection.svelte';
+import BestSellersSection from '../components/store/BestSellersSection.svelte';
+import CategoriesSection from '../components/store/CategoriesSection.svelte';
+import ProductComparison from '../components/store/ProductComparison.svelte';
+import WishlistManager from '../components/store/WishlistManager.svelte';
+import ConfigLoader from '../components/ConfigLoader.svelte';
+import Card from '../components/ui/Card.svelte';
+import Button from '../components/ui/Button.svelte';
+import { BACKEND_URL, ENV_CONFIG } from '../config/env';
+
+// BACKEND_URL ahora viene desde la configuración centralizada
+
+// Asegurar HTTPS en producción
+const apiUrl = ENV_CONFIG.isProduction
+  ? BACKEND_URL.replace('http://', 'https://')
+  : BACKEND_URL;
+
+// Cargar configuración del sistema
+let siteConfig = null;
+let configError = null;
+
+try {
+  const configResponse = await fetch(`${apiUrl}/configuraciones/`);
+  if (configResponse.ok) {
+    siteConfig = await configResponse.json();
+  }
+} catch (error) {
+  console.error('Error cargando configuración:', error);
+  configError = error;
+}
+
+// Usar configuración cargada para meta tags, o fallback
+const title = siteConfig ? `Tienda - ${siteConfig.nombre_empresa}` : 'Tienda - INSSA Guatemala';
+const description = siteConfig ?
+  `${siteConfig.nombre_empresa} - Más que un servicio, una solución a su vida. Encuentra los mejores productos con envío gratis en Guatemala.` :
+  'INSSA - Más que un servicio, una solución a su vida. Encuentra los mejores electrodomésticos y tecnología con la calidad que mereces. Envío gratis a toda Guatemala.';
+const keywords = siteConfig ?
+  `${siteConfig.nombre_empresa.toLowerCase()}, guatemala, envío gratis, pago contraentrega, tienda online guatemala` :
+  'inssa guatemala, electrodomésticos guatemala, envío gratis, pago contraentrega, tienda online guatemala, tecnología guatemala';
+
+// Hero banners para el carousel principal - usando configuración dinámica
+const heroBanners = [
+  {
+    id: '1',
+    title: siteConfig?.nombre_empresa || 'INSSA',
+    subtitle: 'Más que un servicio, una solución a tu vida',
+    description: `Encuentra los mejores productos con la calidad que mereces. ${siteConfig?.direccion ? `Envío gratis en ${siteConfig.direccion.split(',')[0]}` : 'Envío gratis en Guatemala'}.`,
+    image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&h=600&fit=crop',
+    ctaPrimary: { text: 'Explorar productos', href: '/productos' },
+    ctaSecondary: { text: 'Ver ofertas', href: '/ofertas' },
+    textPosition: 'left'
+  },
+  {
+    id: '2',
+    title: 'Nuevos iPhone 15 Pro Max',
+    subtitle: 'Ya disponible en Guatemala',
+    description: 'La nueva generación de smartphones Apple con cámara de 48MP y chip A17 Pro.',
+    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200&h=600&fit=crop',
+    ctaPrimary: { text: 'Comprar ahora', href: '/productos' },
+    ctaSecondary: { text: 'Ver especificaciones', href: '/productos' },
+    textPosition: 'right'
+  },
+  {
+    id: '3',
+    title: 'Electrodomésticos inteligentes',
+    subtitle: 'El futuro en tu hogar',
+    description: 'Refrigeradoras, lavadoras y aires acondicionados con WiFi y control por app.',
+    image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&h=600&fit=crop',
+    ctaPrimary: { text: 'Explorar smart home', href: '/categorias/electrodomesticos' },
+    ctaSecondary: { text: 'Ver catálogo', href: '/productos' },
+    textPosition: 'center'
+  }
+];
+
+// Función para convertir producto del backend al formato esperado
+function convertProducto(producto) {
+  const precioFloat = parseFloat(producto.precio_unitario);
+  const stockFloat = producto.stock_disponible ? parseFloat(producto.stock_disponible) : (producto.saldo ? parseFloat(producto.saldo) : 0);
+
+  return {
+    id: producto.id.toString(),
+    name: producto.nombre,
+    description: producto.descripcion || '',
+    price: Math.round(precioFloat * 100), // Convertir a centavos para consistencia con formato anterior
+    originalPrice: null, // Se puede implementar lógica de descuentos después
+    image: producto.imagenes?.[0]?.url || '/placeholder-product.svg',
+    imagenes: producto.imagenes || [], // Pasar imágenes originales para el componente
+    rating: 4.5, // Rating por defecto hasta implementar sistema de reviews
+    reviewCount: Math.floor(Math.random() * 300) + 50, // Reviews simulados por ahora
+    inStock: producto.en_stock && stockFloat > 0,
+    stockCount: Math.floor(stockFloat),
+    isNew: false, // Se puede determinar por fecha de creación después
+    slug: producto.slug || `producto-${producto.id}`,
+    brand: producto.marca || 'Sin marca',
+    category: 'general', // Se puede mapear clase/tipo después
+    codigo: producto.codigo || '' // Código del producto
+  };
+}
+
+// Obtener datos dinámicos del backend
+let offersProducts = [];
+let bestSellersProducts = [];
+let categories = [];
+let errorMessage = null;
+let categoriesError = null;
+
+try {
+  // Obtener productos (usaremos todos los productos como más vendidos por ahora)
+  const productosResponse = await fetch(`${apiUrl}/public/productos?limit=12&solo_disponibles=true`);
+
+  if (productosResponse.ok) {
+    const productosData = await productosResponse.json();
+    const productos = productosData.productos || [];
+
+    // Filtrar productos en oferta
+    const productosEnOferta = productos.filter(p => p.en_oferta);
+
+    // Si hay productos en oferta, mostrarlos; si no, mostrar productos disponibles
+    offersProducts = productosEnOferta.length > 0
+      ? productosEnOferta.slice(0, 6).map(convertProducto)
+      : productos.slice(0, 6).map(convertProducto);
+
+    // Usar los primeros 8 productos como más vendidos
+    bestSellersProducts = productos.slice(0, 8).map(convertProducto);
+  } else {
+    throw new Error(`HTTP ${productosResponse.status}`);
+  }
+
+} catch (error) {
+  console.error('Error obteniendo productos:', error);
+  errorMessage = 'Error cargando productos desde el servidor';
+
+  // Productos de respaldo en caso de error
+  offersProducts = [
+    {
+      id: '1',
+      name: 'Producto no disponible',
+      description: 'Los productos se cargarán cuando el servidor esté disponible',
+      price: 0,
+      originalPrice: null,
+      image: '/placeholder-product.svg',
+      rating: 0,
+      reviewCount: 0,
+      inStock: false,
+      stockCount: 0,
+      isNew: false,
+      slug: 'producto-no-disponible',
+      brand: 'N/A',
+      category: 'general'
+    }
+  ];
+
+  bestSellersProducts = [...offersProducts];
+}
+
+// Obtener categorías dinámicas
+try {
+  const categoriesResponse = await fetch(`${apiUrl}/public/categorias?solo_con_productos=true`);
+  if (categoriesResponse.ok) {
+    const categoriesData = await categoriesResponse.json();
+    categories = categoriesData.categorias || [];
+  } else {
+    throw new Error(`HTTP ${categoriesResponse.status}`);
+  }
+} catch (error) {
+  console.error('Error obteniendo categorías:', error);
+  categoriesError = 'Error cargando categorías desde el servidor';
+  categories = []; // Array vacío como respaldo
+}
+---
+
+<StoreLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+>
+  <!-- Hero Section - Design dinámico -->
+  <section class="relative overflow-hidden" style={`background: linear-gradient(135deg, ${siteConfig?.color_primario || '#061840'} 0%, ${siteConfig?.color_primario ? siteConfig.color_primario + '90' : '#0a2050'} 100%);`}>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex items-center min-h-[600px]">
+
+        <!-- Contenido centrado -->
+        <div class="text-white space-y-6 max-w-3xl">
+          <!-- Badge -->
+          <div class="inline-flex items-center px-4 py-2 rounded-full font-semibold text-sm"
+               style={`background-color: ${siteConfig?.color_secundario || '#f59e0b'}; color: ${siteConfig?.color_primario || '#061840'};`}>
+            Nuevos productos cada semana
+          </div>
+
+          <!-- Título principal -->
+          <h1 class="text-4xl lg:text-5xl font-bold leading-tight">
+            Más que un servicio,<br>
+            una solución a su<br>
+            vida
+          </h1>
+
+          <!-- Descripción -->
+          <p class="text-lg lg:text-xl text-blue-100 leading-relaxed">
+            {siteConfig
+              ? `Encuentra los mejores productos al mejor precio en Guatemala con ${siteConfig.nombre_empresa}. Envío gratis, pago contraentrega y garantía incluida.`
+              : 'Encuentra los mejores productos al mejor precio en Guatemala con INSSA. Envío gratis, pago contraentrega y garantía incluida.'
+            }
+          </p>
+
+          <!-- Botones -->
+          <div class="flex flex-col sm:flex-row gap-4 pt-4">
+            <Button
+              href="/productos"
+              variant="primary"
+              size="lg"
+              class="bg-yellow-400 hover:bg-yellow-500 text-blue-900 px-8 py-4 text-lg font-semibold shadow-lg transition-all"
+            >
+              Ver productos
+            </Button>
+            <a
+              href="/ofertas"
+              class="inline-block bg-white border-2 border-white text-blue-900 hover:bg-yellow-100 px-8 py-4 text-lg font-semibold transition-all shadow-lg rounded-lg"
+            >
+              🔥 Ofertas del día
+            </a>
+          </div>
+
+          <!-- Beneficios con checkmarks -->
+          <div class="space-y-3 pt-6">
+            <div class="flex items-center text-blue-100">
+              <span class="text-green-400 mr-3">✓</span>
+              {siteConfig
+                ? `Más de 1,000 productos ${siteConfig.nombre_empresa}`
+                : 'Más de 1,000 productos INSSA'
+              }
+            </div>
+            <div class="flex items-center text-blue-100">
+              <span class="text-green-400 mr-3">✓</span>
+              {siteConfig?.direccion
+                ? `Entrega en toda ${siteConfig.direccion.split(',').slice(-1)[0].trim()}`
+                : 'Entrega en toda Guatemala'
+              }
+            </div>
+            <div class="flex items-center text-blue-100">
+              <span class="text-green-400 mr-3">✓</span>
+              {siteConfig
+                ? `Garantía ${siteConfig.nombre_empresa} incluida`
+                : 'Garantía INSSA incluida'
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección inferior de servicios -->
+    <div class="bg-blue-900 py-6">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center text-white">
+          <div class="flex items-center justify-center space-x-3">
+            <span class="text-2xl">📦</span>
+            <div>
+              <div class="font-semibold">Envío gratis</div>
+              <div class="text-sm text-blue-200">Desde Q150</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center space-x-3">
+            <span class="text-2xl">💳</span>
+            <div>
+              <div class="font-semibold">Pago contraentrega</div>
+              <div class="text-sm text-blue-200">Paga al recibir</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center space-x-3">
+            <span class="text-2xl">📱</span>
+            <div>
+              <div class="font-semibold">Soporte WhatsApp</div>
+              <div class="text-sm text-blue-200">Ayuda inmediata</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Ofertas del día -->
+  <section class="py-12 lg:py-16 bg-surface-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ProductCarousel
+        products={offersProducts}
+        title="🔥 Ofertas del día"
+        subtitle="Aprovecha estos descuentos por tiempo limitado con envío gratis"
+        showViewAll={true}
+        viewAllHref="/ofertas"
+        autoplay={true}
+        autoplayInterval={4000}
+        productSize="md"
+        loading={false}
+        error={errorMessage}
+        client:load
+      />
+    </div>
+  </section>
+
+  <!-- Destacados Banner -->
+  <section class="bg-gradient-to-r from-primary-600 to-accent-600 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-3 gap-6 items-center">
+        <div class="lg:col-span-2">
+          <h2 class="text-2xl lg:text-3xl font-bold mb-2">🎯 Productos más buscados en Guatemala</h2>
+          <p class="text-primary-100">Los favoritos de nuestros clientes guatemaltecos - Calidad garantizada</p>
+        </div>
+        <div class="flex justify-center lg:justify-end">
+          <Button variant="outline" size="lg" href="/productos" client:load
+                  class="border-white text-white hover:bg-white hover:text-primary-600">
+            Ver catálogo completo
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Más vendidos -->
+  <section class="py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ProductCarousel
+        products={bestSellersProducts}
+        title="🏆 Más vendidos"
+        subtitle="Los productos favoritos de nuestros clientes en Guatemala"
+        showViewAll={true}
+        viewAllHref="/productos"
+        autoplay={false}
+        productSize="md"
+        loading={false}
+        error={errorMessage}
+        client:load
+      />
+    </div>
+  </section>
+
+  <!-- Explora por categoría -->
+  <section class="py-12 lg:py-16 bg-surface-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <CategoriesSection
+        client:load
+        title="Explora por categoría"
+        subtitle="Encuentra exactamente lo que necesitas en nuestro catálogo organizado"
+        categories={categories}
+        loading={false}
+        error={categoriesError}
+      />
+    </div>
+  </section>
+
+  <!-- Marcas de confianza -->
+  <section class="py-12 bg-white border-t border-b border-surface-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl font-bold text-surface-900 mb-2">Marcas de confianza mundial</h2>
+        <p class="text-surface-600">Trabajamos con las mejores marcas para garantizar tu satisfacción</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-8 items-center opacity-60">
+        <div class="flex justify-center">
+          <svg class="h-8 grayscale hover:grayscale-0 transition-all" viewBox="0 0 140 32" xmlns="http://www.w3.org/2000/svg">
+            <text x="70" y="20" font-family="Arial, sans-serif" font-weight="bold" font-size="16" text-anchor="middle" fill="#1428A0">SAMSUNG</text>
+          </svg>
+        </div>
+        <div class="flex justify-center">
+          <img src="https://1000logos.net/wp-content/uploads/2017/03/LG-Logo.png" alt="LG" class="h-8 object-contain grayscale hover:grayscale-0 transition-all">
+        </div>
+        <div class="flex justify-center">
+          <svg class="h-8 grayscale hover:grayscale-0 transition-all" viewBox="0 0 150 32" xmlns="http://www.w3.org/2000/svg">
+            <text x="75" y="20" font-family="Arial, sans-serif" font-weight="bold" font-size="14" text-anchor="middle" fill="#0066CC">WHIRLPOOL</text>
+          </svg>
+        </div>
+        <div class="flex justify-center">
+          <svg class="h-8 grayscale hover:grayscale-0 transition-all" viewBox="0 0 80 32" xmlns="http://www.w3.org/2000/svg">
+            <text x="40" y="20" font-family="Arial, sans-serif" font-weight="bold" font-size="16" text-anchor="middle" fill="#E31837">MABE</text>
+          </svg>
+        </div>
+        <div class="flex justify-center">
+          <svg class="h-8 grayscale hover:grayscale-0 transition-all" viewBox="0 0 120 32" xmlns="http://www.w3.org/2000/svg">
+            <text x="60" y="20" font-family="Arial, sans-serif" font-weight="bold" font-size="14" text-anchor="middle" fill="#FF6600">INDURAMA</text>
+          </svg>
+        </div>
+        <div class="flex justify-center">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/HP_logo_2012.svg/1280px-HP_logo_2012.svg.png" alt="HP" class="h-8 object-contain grayscale hover:grayscale-0 transition-all">
+        </div>
+        <div class="flex justify-center">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Dell_Logo.svg/1280px-Dell_Logo.svg.png" alt="Dell" class="h-8 object-contain grayscale hover:grayscale-0 transition-all">
+        </div>
+        <div class="flex justify-center">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Xiaomi_logo_%282021-%29.svg/1280px-Xiaomi_logo_%282021-%29.svg.png" alt="Xiaomi" class="h-8 object-contain grayscale hover:grayscale-0 transition-all">
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Beneficios CompraFácil -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <div class="bg-primary-100 text-primary-800 px-4 py-2 rounded-full text-sm font-semibold w-fit mx-auto mb-4">
+          🏆 Más de 10 años de experiencia
+        </div>
+        <h2 class="text-3xl lg:text-5xl font-bold text-surface-900 mb-4">
+          ¿Por qué <span class="text-primary-600">{siteConfig?.nombre_empresa || 'INSSA'}</span> es tu mejor opción?
+        </h2>
+        <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+          La tienda de confianza para guatemaltecos que buscan calidad, precio justo y servicio excepcional.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+        <!-- Envío gratis -->
+        <div class="group">
+          <Card variant="outlined" class="text-center p-8 hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-green-200 bg-white group-hover:bg-green-50">
+            <div class="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:rotate-3 transition-transform">
+              <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-surface-900 mb-3">Envío GRATIS</h3>
+            <p class="text-surface-600">En tus compras sin costo adicional</p>
+            <div class="mt-4 text-green-600 font-semibold">Entrega rápida</div>
+          </Card>
+        </div>
+
+        <!-- Garantía -->
+        <div class="group">
+          <Card variant="outlined" class="text-center p-8 hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-blue-200 bg-white group-hover:bg-blue-50">
+            <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:rotate-3 transition-transform">
+              <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-surface-900 mb-3">Garantía Incluida</h3>
+            <p class="text-surface-600">Todos los productos con garantía oficial del fabricante</p>
+            <div class="mt-4 text-blue-600 font-semibold">Respaldado</div>
+          </Card>
+        </div>
+
+        <!-- Pago contraentrega -->
+        <div class="group">
+          <Card variant="outlined" class="text-center p-8 hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-yellow-200 bg-white group-hover:bg-yellow-50">
+            <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:rotate-3 transition-transform">
+              <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-surface-900 mb-3">Pago Seguro</h3>
+            <p class="text-surface-600">Contraentrega, transferencia o financiamiento</p>
+            <div class="mt-4 text-orange-600 font-semibold">0% interés</div>
+          </Card>
+        </div>
+
+        <!-- Atención personalizada -->
+        <div class="group">
+          <Card variant="outlined" class="text-center p-8 hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-purple-200 bg-white group-hover:bg-purple-50">
+            <div class="w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:rotate-3 transition-transform">
+              <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-surface-900 mb-3">Soporte 24/7</h3>
+            <p class="text-surface-600">WhatsApp, teléfono, chat y visita técnica</p>
+            <div class="mt-4 text-purple-600 font-semibold">Siempre disponible</div>
+          </Card>
+        </div>
+      </div>
+
+      <!-- Estadísticas impresionantes -->
+      <div class="bg-gradient-to-r from-surface-900 to-surface-800 rounded-3xl p-12 text-white">
+        <div class="text-center mb-8">
+          <h3 class="text-3xl font-bold mb-4">Números que nos respaldan</h3>
+          <p class="text-surface-300">La confianza de Guatemala en números</p>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-8">
+          <div class="text-center">
+            <div class="text-4xl lg:text-5xl font-bold text-accent-400 mb-2">10,000+</div>
+            <div class="text-surface-300">Clientes felices</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl lg:text-5xl font-bold text-green-400 mb-2">98%</div>
+            <div class="text-surface-300">Satisfacción del cliente</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl lg:text-5xl font-bold text-blue-400 mb-2">5,000+</div>
+            <div class="text-surface-300">Productos en stock</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl lg:text-5xl font-bold text-purple-400 mb-2">10+</div>
+            <div class="text-surface-300">Años de experiencia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="py-20 bg-gradient-to-br from-primary-600 via-primary-700 to-accent-600 relative overflow-hidden">
+    <!-- Background pattern -->
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute inset-0" style="background-image: radial-gradient(circle at 25% 25%, white 2px, transparent 2px), radial-gradient(circle at 75% 75%, white 2px, transparent 2px); background-size: 60px 60px;"></div>
+    </div>
+
+    <div class="max-w-6xl mx-auto text-center px-4 sm:px-6 lg:px-8 relative">
+      <div class="text-white">
+        <!-- Header -->
+        <div class="mb-12">
+          <div class="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-semibold w-fit mx-auto mb-6">
+            🎁 Los mejores productos de Guatemala
+          </div>
+          <h2 class="text-4xl lg:text-6xl font-bold mb-6">
+            ¡Encuentra todo lo que <span class="text-accent-300">necesitas</span>!
+          </h2>
+          <p class="text-xl lg:text-2xl text-primary-100 mb-8 max-w-4xl mx-auto">
+            Únete a más de 10,000 guatemaltecos que ya confían en nosotros para obtener productos de calidad, envío gratis y el mejor servicio.
+          </p>
+        </div>
+
+        <!-- Enhanced trust indicators -->
+        <div class="grid md:grid-cols-3 gap-8 mb-12">
+          <div class="flex flex-col items-center text-primary-100">
+            <div class="bg-white/20 rounded-full p-4 mb-4">
+              <svg class="w-8 h-8 text-accent-300" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="text-lg font-semibold">10,000+ clientes</div>
+            <div class="text-sm">confían en nosotros</div>
+          </div>
+
+          <div class="flex flex-col items-center text-primary-100">
+            <div class="bg-white/20 rounded-full p-4 mb-4">
+              <svg class="w-8 h-8 text-accent-300" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="text-lg font-semibold">100% seguro</div>
+            <div class="text-sm">datos protegidos</div>
+          </div>
+
+          <div class="flex flex-col items-center text-primary-100">
+            <div class="bg-white/20 rounded-full p-4 mb-4">
+              <svg class="w-8 h-8 text-accent-300" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+              </svg>
+            </div>
+            <div class="text-lg font-semibold">Toda Guatemala</div>
+            <div class="text-sm">entregas nacionales</div>
+          </div>
+        </div>
+
+        <!-- Call to action buttons -->
+        <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+          <Button variant="secondary" size="xl" href="/productos" client:load
+                  class="bg-white text-primary-600 hover:bg-primary-50 shadow-2xl transform hover:scale-105 transition-all">
+            🛍️ Explorar productos
+          </Button>
+          <Button variant="outline" size="xl" href="/contacto" client:load
+                  class="border-2 border-white text-white hover:bg-white hover:text-primary-600 transform hover:scale-105 transition-all">
+            💬 Contáctanos
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Components -->
+  <ProductComparison client:load />
+  <WishlistManager client:load />
+
+  <!-- Configuration loader -->
+  <ConfigLoader client:load />
+
+
+  <!-- Inject custom CSS for dynamic colors -->
+  {siteConfig && (siteConfig.color_primario || siteConfig.color_secundario) && (
+    <style is:inline>
+      {siteConfig.color_primario && `
+        :root {
+          --color-primary-custom: ${siteConfig.color_primario};
+        }
+        .bg-primary-custom { background-color: ${siteConfig.color_primario} !important; }
+        .text-primary-custom { color: ${siteConfig.color_primario} !important; }
+        .border-primary-custom { border-color: ${siteConfig.color_primario} !important; }
+      `}
+
+      {siteConfig.color_secundario && `
+        :root {
+          --color-secondary-custom: ${siteConfig.color_secundario};
+        }
+        .bg-secondary-custom { background-color: ${siteConfig.color_secundario} !important; }
+        .text-secondary-custom { color: ${siteConfig.color_secundario} !important; }
+        .border-secondary-custom { border-color: ${siteConfig.color_secundario} !important; }
+      `}
+    </style>
+  )}
+</StoreLayout>

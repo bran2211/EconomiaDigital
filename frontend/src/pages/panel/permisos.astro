@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Permisos">
+  <div id="permissions-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PermissionsPage from '../../components/PermissionsPage.svelte';
+
+  new PermissionsPage({
+    target: document.getElementById('permissions-page')!,
+  });
+</script>

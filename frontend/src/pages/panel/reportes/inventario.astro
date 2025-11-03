@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Reporte de Inventario">
+  <div id="reporte-inventario-app"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ReporteInventarioPage from '../../../components/reportes/ReporteInventarioPage.svelte';
+
+  new ReporteInventarioPage({
+    target: document.getElementById('reporte-inventario-app')!,
+  });
+</script>

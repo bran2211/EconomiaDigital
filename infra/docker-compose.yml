@@ -1,0 +1,103 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: ecommerce_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ecommerce_db
+      MYSQL_USER: ecommerce
+      MYSQL_PASSWORD: 45218450
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - ecommerce_network
+
+  minio:
+    image: minio/minio:latest
+    container_name: ecommerce_minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin123
+      # Habilitar CORS para permitir acceso desde el navegador
+      MINIO_API_CORS_ALLOW_ORIGIN: "*"
+    ports:
+      - "9000:9000"  # API
+      - "9001:9001"  # Console
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - ecommerce_network
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ecommerce_backend
+    restart: unless-stopped
+    environment:
+      # App config
+      APP_ENV: production
+      APP_PORT: 8000
+
+      # Database config (usar nombre del servicio 'db' en lugar de localhost)
+      DB_USER: ecommerce
+      DB_PASSWORD: 45218450
+      DB_HOST: db  # Nombre del servicio de MySQL
+      DB_PORT: 3306
+      DB_NAME: ecommerce_db
+
+      # JWT config
+      JWT_PRIVATE_KEY_PASSWORD: comprafacil2024
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: 5
+      JWT_ALGORITHM: RS256
+
+      # MinIO/S3 config (usar nombre del servicio 'minio')
+      AWS_ACCESS_KEY_ID: admin
+      AWS_SECRET_ACCESS_KEY: admin123
+      AWS_REGION: us-east-1
+      AWS_S3_BUCKET: productos
+      AWS_S3_COMPROBANTES_BUCKET: comprobantes
+      AWS_ENDPOINT_URL: http://minio:9000  # Nombre del servicio MinIO
+      FILES_BASE_URL: http://localhost:9000/productos
+      COMPROBANTES_BASE_URL: http://localhost:9000/comprobantes
+    ports:
+      - "8000:8000"
+    volumes:
+      # Volumen persistente para claves JWT (se generan automáticamente si no existen)
+      - jwt_keys:/app/keys
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+    networks:
+      - ecommerce_network
+
+volumes:
+  db_data:
+  minio_data:
+  jwt_keys:  # Volumen para persistir claves JWT entre reinicios
+
+networks:
+  ecommerce_network:
+    driver: bridge

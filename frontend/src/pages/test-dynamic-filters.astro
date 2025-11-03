@@ -1,0 +1,461 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import DynamicFilters from '../components/store/DynamicFilters.svelte';
+import ProductCard from '../components/store/ProductCard.svelte';
+import Card from '../components/ui/Card.svelte';
+import Button from '../components/ui/Button.svelte';
+import Badge from '../components/ui/Badge.svelte';
+
+// Mock products for testing
+const mockProducts = [
+  {
+    id: '1',
+    name: 'iPhone 15 Pro Max 256GB',
+    description: 'El iPhone más avanzado con cámara de 48MP y chip A17 Pro',
+    price: 875000,
+    originalPrice: 925000,
+    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=400&fit=crop',
+    rating: 4.8,
+    reviewCount: 245,
+    inStock: true,
+    stockCount: 3,
+    isNew: true,
+    slug: 'iphone-15-pro-max-256gb',
+    brand: 'Apple',
+    category: 'smartphones'
+  },
+  {
+    id: '2',
+    name: 'Samsung Galaxy S24 Ultra',
+    description: 'Smartphone con S Pen integrado y cámara de 200MP',
+    price: 799900,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop',
+    rating: 4.6,
+    reviewCount: 189,
+    inStock: true,
+    stockCount: 15,
+    isNew: false,
+    isFeatured: true,
+    slug: 'samsung-galaxy-s24-ultra',
+    brand: 'Samsung',
+    category: 'smartphones'
+  },
+  {
+    id: '3',
+    name: 'Laptop Dell XPS 13',
+    description: 'Ultrabook con procesador Intel Core i7 y 16GB RAM',
+    price: 1250000,
+    originalPrice: 1350000,
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop',
+    rating: 4.7,
+    reviewCount: 156,
+    inStock: true,
+    stockCount: 8,
+    isNew: false,
+    slug: 'laptop-dell-xps-13',
+    brand: 'Dell',
+    category: 'laptops'
+  },
+  {
+    id: '4',
+    name: 'MacBook Air M3',
+    description: 'La laptop más delgada con chip M3 y hasta 18 horas de batería',
+    price: 1099000,
+    originalPrice: 1199000,
+    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop',
+    rating: 4.8,
+    reviewCount: 203,
+    inStock: true,
+    stockCount: 6,
+    isNew: true,
+    slug: 'macbook-air-m3',
+    brand: 'Apple',
+    category: 'laptops'
+  },
+  {
+    id: '5',
+    name: 'PlayStation 5 Console',
+    description: 'Consola de nueva generación con SSD ultra rápido',
+    price: 459900,
+    originalPrice: 529900,
+    image: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=400&fit=crop',
+    rating: 4.9,
+    reviewCount: 432,
+    inStock: true,
+    stockCount: 2,
+    isNew: false,
+    slug: 'playstation-5-console',
+    brand: 'Sony',
+    category: 'gaming'
+  },
+  {
+    id: '6',
+    name: 'Smart TV LG 65" OLED',
+    description: 'Televisor OLED 4K con Dolby Vision y webOS',
+    price: 1899000,
+    originalPrice: 2199000,
+    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400&h=400&fit=crop',
+    rating: 4.6,
+    reviewCount: 87,
+    inStock: true,
+    stockCount: 4,
+    isNew: false,
+    slug: 'smart-tv-lg-65-oled',
+    brand: 'LG',
+    category: 'tv'
+  },
+  {
+    id: '7',
+    name: 'AirPods Pro (2da Gen)',
+    description: 'Auriculares inalámbricos con cancelación de ruido activa',
+    price: 195000,
+    originalPrice: 220000,
+    image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400&h=400&fit=crop',
+    rating: 4.5,
+    reviewCount: 298,
+    inStock: true,
+    stockCount: 12,
+    isNew: false,
+    slug: 'airpods-pro-2da-gen',
+    brand: 'Apple',
+    category: 'audio'
+  },
+  {
+    id: '8',
+    name: 'Nintendo Switch OLED',
+    description: 'Consola híbrida con pantalla OLED de 7 pulgadas',
+    price: 285000,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop',
+    rating: 4.9,
+    reviewCount: 432,
+    inStock: false,
+    stockCount: 0,
+    isNew: false,
+    slug: 'nintendo-switch-oled',
+    brand: 'Nintendo',
+    category: 'gaming'
+  },
+  {
+    id: '9',
+    name: 'Refrigeradora Samsung Family Hub',
+    description: 'Refrigeradora inteligente con pantalla táctil y WiFi',
+    price: 2499900,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=400&h=400&fit=crop',
+    rating: 4.8,
+    reviewCount: 156,
+    inStock: true,
+    stockCount: 3,
+    isNew: true,
+    slug: 'refrigeradora-samsung-family-hub',
+    brand: 'Samsung',
+    category: 'electrodomesticos'
+  },
+  {
+    id: '10',
+    name: 'Sony WH-1000XM5',
+    description: 'Auriculares premium con cancelación de ruido líder en la industria',
+    price: 269900,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&h=400&fit=crop',
+    rating: 4.7,
+    reviewCount: 542,
+    inStock: true,
+    stockCount: 18,
+    isNew: false,
+    slug: 'sony-wh-1000xm5',
+    brand: 'Sony',
+    category: 'audio'
+  }
+];
+
+// Filter data
+const mockCategories = [
+  { id: 'smartphones', name: 'Smartphones', count: 2 },
+  { id: 'laptops', name: 'Laptops', count: 2 },
+  { id: 'gaming', name: 'Gaming', count: 2 },
+  { id: 'tv', name: 'Televisores', count: 1 },
+  { id: 'audio', name: 'Audio', count: 2 },
+  { id: 'electrodomesticos', name: 'Electrodomésticos', count: 1 }
+];
+
+const mockBrands = [
+  { id: 'apple', name: 'Apple', count: 3 },
+  { id: 'samsung', name: 'Samsung', count: 2 },
+  { id: 'dell', name: 'Dell', count: 1 },
+  { id: 'lg', name: 'LG', count: 1 },
+  { id: 'sony', name: 'Sony', count: 2 },
+  { id: 'nintendo', name: 'Nintendo', count: 1 }
+];
+
+const mockPriceRanges = [
+  { id: 'under-500', label: 'Menos de Q500', min: 0, max: 50000, count: 0 },
+  { id: '500-1500', label: 'Q500 - Q1,500', min: 50000, max: 150000, count: 0 },
+  { id: '1500-5000', label: 'Q1,500 - Q5,000', min: 150000, max: 500000, count: 3 },
+  { id: '5000-15000', label: 'Q5,000 - Q15,000', min: 500000, max: 1500000, count: 4 },
+  { id: 'over-15000', label: 'Más de Q15,000', min: 1500000, max: 999999999, count: 3 }
+];
+
+const mockFeatures = [
+  { id: 'new', name: 'Productos nuevos', count: 4 },
+  { id: 'discounted', name: 'En oferta', count: 5 },
+  { id: 'high-rated', name: 'Bien valorados (4.5+)', count: 8 },
+  { id: 'bestseller', name: 'Más vendidos', count: 7 }
+];
+---
+
+<StoreLayout title="Test Dynamic Filters - Filtros Dinámicos">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="mb-12 text-center">
+      <h1 class="text-4xl font-bold text-surface-900 mb-4">
+        🔍 Filtros Dinámicos en Tiempo Real
+      </h1>
+      <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+        Sistema de filtrado avanzado con actualizaciones instantáneas y conteo dinámico de resultados.
+      </p>
+    </div>
+
+    <!-- Dynamic Filtering System -->
+    <div class="grid lg:grid-cols-4 gap-8" id="dynamic-filter-system">
+      <!-- Filters Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-6">
+          <DynamicFilters
+            categories={mockCategories}
+            brands={mockBrands}
+            priceRanges={mockPriceRanges}
+            features={mockFeatures}
+            products={mockProducts}
+            client:load
+          />
+        </div>
+      </div>
+
+      <!-- Results Area -->
+      <div class="lg:col-span-3">
+        <!-- Results Header (will be updated by the filter component) -->
+        <div class="mb-6 p-4 bg-surface-50 rounded-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-surface-900">Resultados de búsqueda</h2>
+              <p class="text-sm text-surface-600" id="results-count">
+                Mostrando {mockProducts.length} productos
+              </p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <span class="text-sm text-surface-600">Vista:</span>
+              <div class="flex border border-surface-300 rounded-lg overflow-hidden">
+                <button class="px-3 py-2 bg-primary-600 text-white text-sm">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                </button>
+                <button class="px-3 py-2 bg-white text-surface-700 hover:bg-surface-50 text-sm">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Grid (will be updated by the filter component) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6" id="products-grid">
+          {mockProducts.map((product) => (
+            <ProductCard
+              client:load
+              id={product.id}
+              name={product.name}
+              description={product.description}
+              price={product.price}
+              originalPrice={product.originalPrice}
+              image={product.image}
+              rating={product.rating}
+              reviewCount={product.reviewCount}
+              inStock={product.inStock}
+              stockCount={product.stockCount}
+              isNew={product.isNew}
+              isFeatured={product.isFeatured}
+              slug={product.slug}
+              brand={product.brand}
+              category={product.category}
+              size="md"
+              showQuickView={true}
+              showWishlist={true}
+            />
+          ))}
+        </div>
+
+        <!-- No Results State -->
+        <div class="hidden text-center py-16" id="no-results">
+          <div class="text-8xl mb-6">🔍</div>
+          <h3 class="text-2xl font-bold text-surface-900 mb-3">
+            No se encontraron productos
+          </h3>
+          <p class="text-surface-600 mb-8 max-w-md mx-auto">
+            No hay productos que coincidan con los filtros seleccionados.
+            Intenta ajustar o limpiar algunos filtros.
+          </p>
+          <Button variant="primary" id="clear-filters-btn">
+            Limpiar filtros
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Showcase -->
+    <section class="mt-16 pt-12 border-t border-surface-200">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl font-bold text-surface-900 mb-4">
+          ⚡ Características del sistema de filtros
+        </h2>
+        <p class="text-surface-600">
+          Sistema avanzado con todas las funcionalidades modernas
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Card padding="md" class="text-center">
+          <div class="text-3xl mb-3">🔄</div>
+          <h3 class="font-semibold text-surface-900 mb-2">Tiempo real</h3>
+          <p class="text-sm text-surface-600">
+            Los resultados se actualizan instantáneamente sin recargar la página
+          </p>
+        </Card>
+
+        <Card padding="md" class="text-center">
+          <div class="text-3xl mb-3">📊</div>
+          <h3 class="font-semibold text-surface-900 mb-2">Conteo dinámico</h3>
+          <p class="text-sm text-surface-600">
+            Los números de cada filtro se actualizan según las selecciones actuales
+          </p>
+        </Card>
+
+        <Card padding="md" class="text-center">
+          <div class="text-3xl mb-3">🏷️</div>
+          <h3 class="font-semibold text-surface-900 mb-2">Filtros activos</h3>
+          <p class="text-sm text-surface-600">
+            Visualización clara de todos los filtros aplicados con opción de limpiar
+          </p>
+        </Card>
+
+        <Card padding="md" class="text-center">
+          <div class="text-3xl mb-3">🔍</div>
+          <h3 class="font-semibold text-surface-900 mb-2">Búsqueda integrada</h3>
+          <p class="text-sm text-surface-600">
+            Búsqueda de texto que se combina con todos los demás filtros
+          </p>
+        </Card>
+
+        <Card padding="md" class="text-center">
+          <div class="text-3xl mb-3">💰</div>
+          <h3 class="font-semibold text-surface-900 mb-2">Rango de precios</h3>
+          <p class="text-sm text-surface-600">
+            Filtros predefinidos y rango personalizado con validación
+          </p>
+        </Card>
+
+        <Card padding="md" class="text-center">
+          <div class="text-3xl mb-3">⚡</div>
+          <h3 class="font-semibold text-surface-900 mb-2">Alto rendimiento</h3>
+          <p class="text-sm text-surface-600">
+            Optimizado para manejar miles de productos sin lag
+          </p>
+        </Card>
+      </div>
+    </section>
+
+    <!-- Implementation Notes -->
+    <section class="mt-16">
+      <Card variant="elevated" shadow="lg" padding="lg" class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-surface-900 mb-6 text-center">
+          ✅ Filtros Dinámicos Implementados
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h3 class="font-semibold text-surface-900 mb-3">🎛️ Tipos de filtros:</h3>
+            <ul class="space-y-1 text-sm text-surface-600">
+              <li>• <strong>Búsqueda de texto</strong> - En nombre, descripción, marca</li>
+              <li>• <strong>Categorías</strong> - Radio buttons con conteo</li>
+              <li>• <strong>Marcas</strong> - Checkboxes múltiples</li>
+              <li>• <strong>Rango de precios</strong> - Predefinido + personalizado</li>
+              <li>• <strong>Características</strong> - Filtros especiales</li>
+              <li>• <strong>Estado</strong> - En oferta, stock, nuevos</li>
+              <li>• <strong>Ordenamiento</strong> - Múltiples criterios</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-surface-900 mb-3">⚡ Funcionalidades:</h3>
+            <ul class="space-y-1 text-sm text-surface-600">
+              <li>• Actualización en tiempo real</li>
+              <li>• Conteo dinámico de resultados</li>
+              <li>• Estado reactivo con Svelte stores</li>
+              <li>• Combinación inteligente de filtros</li>
+              <li>• Persistencia de estado</li>
+              <li>• Filtros activos visibles</li>
+              <li>• Limpiar todo con un clic</li>
+              <li>• Responsive design</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <p class="text-surface-600 mb-4">
+            ¡Sistema de filtros profesional listo para usar!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button variant="primary" href="/productos">
+              Aplicar en productos
+            </Button>
+            <Button variant="outline" href="/buscar">
+              Ver en búsqueda
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </section>
+  </div>
+</StoreLayout>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const filterSystem = document.getElementById('dynamic-filter-system');
+    const productsGrid = document.getElementById('products-grid');
+    const noResults = document.getElementById('no-results');
+    const resultsCount = document.getElementById('results-count');
+
+    // Listen for filter changes from the DynamicFilters component
+    if (filterSystem) {
+      filterSystem.addEventListener('filtersChange', (event) => {
+        const { products, stats } = event.detail;
+
+        // Update results count
+        if (resultsCount) {
+          resultsCount.textContent = `Mostrando ${products.length} productos filtrados`;
+        }
+
+        // Show/hide no results state
+        if (products.length === 0) {
+          if (productsGrid) productsGrid.style.display = 'none';
+          if (noResults) noResults.classList.remove('hidden');
+        } else {
+          if (productsGrid) productsGrid.style.display = 'grid';
+          if (noResults) noResults.classList.add('hidden');
+        }
+
+        console.log('Filters updated:', {
+          filteredProducts: products.length,
+          activeFilters: stats.activeFilters,
+          priceRange: stats.priceRange
+        });
+      });
+    }
+  });
+</script>

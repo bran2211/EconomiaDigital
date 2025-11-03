@@ -1,0 +1,18 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout 
+  title="Gestión de Proveedores"
+  description="Administra todos los proveedores de tu empresa"
+>
+  <div id="proveedores-container"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ProveedoresPageSimple from '../../components/ProveedoresPageSimple.svelte';
+  
+  const app = new ProveedoresPageSimple({
+    target: document.getElementById('proveedores-container')!,
+  });
+</script>

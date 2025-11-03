@@ -1,0 +1,16 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Cajas">
+  <div id="cajas-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import CajasPage from '../../components/cajas/CajasPage.svelte';
+
+  // Mount the Svelte component
+  new CajasPage({
+    target: document.getElementById('cajas-page')!,
+  });
+</script>

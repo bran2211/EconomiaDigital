@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Ver Devolución">
+  <div id="view-devolucion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ViewDevolucionPage from '../../../components/ViewDevolucionPage.svelte';
+
+  new ViewDevolucionPage({
+    target: document.getElementById('view-devolucion-page')!,
+  });
+</script>

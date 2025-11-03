@@ -1,0 +1,424 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import Pagination from '../components/ui/Pagination.svelte';
+import Breadcrumbs from '../components/ui/Breadcrumbs.svelte';
+import Skeleton from '../components/ui/Skeleton.svelte';
+import SkeletonCard from '../components/ui/SkeletonCard.svelte';
+import Card from '../components/ui/Card.svelte';
+import Button from '../components/ui/Button.svelte';
+
+// Breadcrumb examples
+const productBreadcrumbs = [
+  { label: 'Productos', href: '/productos' },
+  { label: 'Electrónicos', href: '/productos/electronicos' },
+  { label: 'Smartphones', href: '/productos/electronicos/smartphones' },
+  { label: 'iPhone 15 Pro Max' }
+];
+
+const accountBreadcrumbs = [
+  { label: 'Mi cuenta', href: '/cuenta' },
+  { label: 'Pedidos', href: '/cuenta/pedidos' },
+  { label: 'Pedido #12345' }
+];
+
+const blogBreadcrumbs = [
+  { label: 'Blog', href: '/blog' },
+  { label: 'Guías', href: '/blog/guias' },
+  { label: 'Cómo elegir electrodomésticos' }
+];
+---
+
+<StoreLayout title="Test Pagination & Navigation - Componentes UI">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-12 text-center">
+      <h1 class="text-4xl font-bold text-surface-900 mb-4">
+        🧭 Navegación & Estados de Carga
+      </h1>
+      <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+        Componentes para navegación, paginación y estados de carga que mejoran la experiencia del usuario.
+      </p>
+    </div>
+
+    <!-- Breadcrumbs -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Breadcrumbs - Navegación</h2>
+
+      <div class="space-y-6">
+        <Card padding="md">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4">Productos (con inicio automático)</h3>
+          <Breadcrumbs items={productBreadcrumbs} client:load />
+        </Card>
+
+        <Card padding="md">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4">Cuenta (sin inicio)</h3>
+          <Breadcrumbs items={accountBreadcrumbs} showHome={false} client:load />
+        </Card>
+
+        <Card padding="md">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4">Blog (separador personalizado)</h3>
+          <Breadcrumbs items={blogBreadcrumbs} separator="/" size="lg" client:load />
+        </Card>
+
+        <!-- Diferentes tamaños -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card padding="sm">
+            <h4 class="font-medium text-surface-900 mb-2">Pequeño (sm)</h4>
+            <Breadcrumbs items={productBreadcrumbs} size="sm" client:load />
+          </Card>
+
+          <Card padding="sm">
+            <h4 class="font-medium text-surface-900 mb-2">Mediano (md)</h4>
+            <Breadcrumbs items={productBreadcrumbs} size="md" client:load />
+          </Card>
+
+          <Card padding="sm">
+            <h4 class="font-medium text-surface-900 mb-2">Grande (lg)</h4>
+            <Breadcrumbs items={productBreadcrumbs} size="lg" client:load />
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pagination -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Pagination - Paginación</h2>
+
+      <div class="space-y-8">
+        <!-- Basic pagination -->
+        <Card padding="lg">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4">Paginación completa</h3>
+          <Pagination
+            currentPage={5}
+            totalPages={20}
+            totalItems={487}
+            itemsPerPage={25}
+            client:load
+          />
+        </Card>
+
+        <!-- Compact pagination -->
+        <Card padding="lg">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4">Paginación compacta</h3>
+          <Pagination
+            currentPage={3}
+            totalPages={15}
+            totalItems={367}
+            showInfo={false}
+            showFirstLast={false}
+            size="sm"
+            maxVisiblePages={3}
+            client:load
+          />
+        </Card>
+
+        <!-- Large pagination -->
+        <Card padding="lg">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4">Paginación grande con muchas páginas</h3>
+          <Pagination
+            currentPage={42}
+            totalPages={100}
+            totalItems={2500}
+            itemsPerPage={25}
+            size="lg"
+            maxVisiblePages={7}
+            client:load
+          />
+        </Card>
+
+        <!-- Edge cases -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card padding="md">
+            <h4 class="font-medium text-surface-900 mb-3">Primera página</h4>
+            <Pagination
+              currentPage={1}
+              totalPages={10}
+              totalItems={250}
+              showInfo={false}
+              client:load
+            />
+          </Card>
+
+          <Card padding="md">
+            <h4 class="font-medium text-surface-900 mb-3">Última página</h4>
+            <Pagination
+              currentPage={10}
+              totalPages={10}
+              totalItems={250}
+              showInfo={false}
+              client:load
+            />
+          </Card>
+
+          <Card padding="md">
+            <h4 class="font-medium text-surface-900 mb-3">Solo una página</h4>
+            <Pagination
+              currentPage={1}
+              totalPages={1}
+              totalItems={15}
+              showInfo={false}
+              client:load
+            />
+          </Card>
+
+          <Card padding="md">
+            <h4 class="font-medium text-surface-900 mb-3">Deshabilitada</h4>
+            <Pagination
+              currentPage={5}
+              totalPages={20}
+              totalItems={500}
+              showInfo={false}
+              disabled={true}
+              client:load
+            />
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skeleton Loading States -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Skeleton Loading - Estados de Carga</h2>
+
+      <!-- Basic skeletons -->
+      <div class="mb-8">
+        <h3 class="text-lg font-semibold text-surface-900 mb-4">Skeletons básicos</h3>
+        <Card padding="md">
+          <div class="space-y-4">
+            <div>
+              <h4 class="text-sm font-medium text-surface-700 mb-2">Líneas de texto</h4>
+              <div class="space-y-2">
+                <Skeleton />
+                <Skeleton width="85%" />
+                <Skeleton width="60%" />
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-medium text-surface-700 mb-2">Formas</h4>
+              <div class="flex items-center space-x-4">
+                <Skeleton width="40px" height="40px" rounded="full" />
+                <Skeleton width="120px" height="32px" rounded="lg" />
+                <Skeleton width="80px" height="24px" rounded="sm" />
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-medium text-surface-700 mb-2">Sin animación</h4>
+              <div class="space-y-2">
+                <Skeleton animated={false} variant="darker" />
+                <Skeleton animated={false} width="70%" />
+              </div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <!-- Skeleton Cards -->
+      <div>
+        <h3 class="text-lg font-semibold text-surface-900 mb-4">Skeleton Cards</h3>
+
+        <!-- Product skeletons -->
+        <div class="mb-6">
+          <h4 class="text-base font-medium text-surface-800 mb-3">Productos</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <SkeletonCard variant="product" size="sm" />
+            <SkeletonCard variant="product" size="md" />
+            <SkeletonCard variant="product" size="lg" />
+            <SkeletonCard variant="product" showActions={false} />
+          </div>
+        </div>
+
+        <!-- Category skeletons -->
+        <div class="mb-6">
+          <h4 class="text-base font-medium text-surface-800 mb-3">Categorías</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <SkeletonCard variant="category" />
+            <SkeletonCard variant="category" showImage={false} />
+            <SkeletonCard variant="category" size="sm" />
+          </div>
+        </div>
+
+        <!-- Feature skeletons -->
+        <div class="mb-6">
+          <h4 class="text-base font-medium text-surface-800 mb-3">Features/Beneficios</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <SkeletonCard variant="feature" size="sm" />
+            <SkeletonCard variant="feature" size="md" />
+            <SkeletonCard variant="feature" size="lg" />
+            <SkeletonCard variant="feature" showImage={false} />
+          </div>
+        </div>
+
+        <!-- Info/Blog skeletons -->
+        <div class="mb-6">
+          <h4 class="text-base font-medium text-surface-800 mb-3">Blog/Noticias</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <SkeletonCard variant="info" />
+            <SkeletonCard variant="info" showImage={false} />
+            <SkeletonCard variant="info" size="sm" />
+          </div>
+        </div>
+
+        <!-- Custom skeletons -->
+        <div class="mb-6">
+          <h4 class="text-base font-medium text-surface-800 mb-3">Personalizado</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <SkeletonCard variant="custom" />
+            <SkeletonCard variant="custom" showImage={false} />
+            <SkeletonCard variant="custom" showActions={false} />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Example: Loading State -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Ejemplo Real - Estado de Carga</h2>
+
+      <Card padding="lg">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="text-lg font-semibold text-surface-900">Lista de Productos</h3>
+            <Breadcrumbs
+              items={[
+                { label: 'Productos', href: '/productos' },
+                { label: 'Electrónicos' }
+              ]}
+              size="sm"
+              client:load
+            />
+          </div>
+          <Button variant="primary" size="sm" loading client:load>
+            Cargando...
+          </Button>
+        </div>
+
+        <!-- Product grid loading state -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+          <SkeletonCard variant="product" />
+        </div>
+
+        <!-- Pagination loading state -->
+        <div class="flex justify-center">
+          <div class="flex items-center space-x-2">
+            <Skeleton width="200px" height="36px" />
+            <Skeleton width="300px" height="36px" />
+          </div>
+        </div>
+      </Card>
+    </section>
+
+    <!-- Interactive Demo -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Demo Interactivo</h2>
+
+      <Card padding="lg">
+        <h3 class="text-lg font-semibold text-surface-900 mb-4">
+          Simulador de Carga de Productos
+        </h3>
+        <p class="text-surface-600 mb-6">
+          Este ejemplo muestra cómo combinar breadcrumbs, skeletons y paginación en una interfaz real.
+        </p>
+
+        <div class="space-y-6">
+          <!-- Navigation -->
+          <Breadcrumbs
+            items={[
+              { label: 'Productos', href: '/productos' },
+              { label: 'Electrónicos', href: '/productos/electronicos' },
+              { label: 'Smartphones' }
+            ]}
+            client:load
+          />
+
+          <!-- Simulated loading grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <SkeletonCard variant="product" size="md" />
+            <SkeletonCard variant="product" size="md" />
+            <SkeletonCard variant="product" size="md" />
+            <SkeletonCard variant="product" size="md" />
+            <SkeletonCard variant="product" size="md" />
+            <SkeletonCard variant="product" size="md" />
+          </div>
+
+          <!-- Pagination -->
+          <Pagination
+            currentPage={1}
+            totalPages={8}
+            totalItems={187}
+            itemsPerPage={24}
+            disabled={true}
+            client:load
+          />
+        </div>
+
+        <div class="mt-6 p-4 bg-primary-50 rounded-lg">
+          <p class="text-sm text-primary-800">
+            💡 <strong>Tip:</strong> Los skeletons mantienen la estructura visual mientras cargan los datos reales,
+            evitando cambios bruscos en el layout (layout shift).
+          </p>
+        </div>
+      </Card>
+    </section>
+
+    <!-- Implementation Guide -->
+    <section>
+      <Card variant="elevated" shadow="lg" padding="lg" class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-surface-900 mb-6 text-center">
+          ✅ FASE 1 Completada
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h3 class="font-semibold text-surface-900 mb-3">🎨 Componentes UI Creados:</h3>
+            <ul class="space-y-1 text-sm text-surface-600">
+              <li>• <strong>Card</strong> - Base flexible para layouts</li>
+              <li>• <strong>CategoryCard</strong> - Para páginas de categorías</li>
+              <li>• <strong>FeatureCard</strong> - Para mostrar beneficios</li>
+              <li>• <strong>InfoCard</strong> - Para blog/noticias</li>
+              <li>• <strong>Pagination</strong> - Navegación de páginas</li>
+              <li>• <strong>Breadcrumbs</strong> - Navegación jerárquica</li>
+              <li>• <strong>Skeleton</strong> - Estados de carga</li>
+              <li>• <strong>SkeletonCard</strong> - Cards de carga</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-surface-900 mb-3">🚀 Listo para usar en:</h3>
+            <ul class="space-y-1 text-sm text-surface-600">
+              <li>• Páginas de productos</li>
+              <li>• Listados con paginación</li>
+              <li>• Navegación de categorías</li>
+              <li>• Estados de carga</li>
+              <li>• Blog/contenido</li>
+              <li>• Dashboards</li>
+              <li>• Cualquier interfaz</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <p class="text-surface-600 mb-4">
+            ¡Ya tienes una base sólida de componentes UI reutilizables!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button variant="primary" href="/test-cards" client:load>
+              Ver Cards
+            </Button>
+            <Button variant="outline" href="/productos" client:load>
+              Aplicar en productos
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </section>
+  </div>
+</StoreLayout>

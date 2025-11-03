@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Nueva Compra">
+  <div id="create-compra-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import CreateCompraPage from '../../../components/CreateCompraPage.svelte';
+
+  new CreateCompraPage({
+    target: document.getElementById('create-compra-page')!,
+  });
+</script>

@@ -1,0 +1,470 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.svelte';
+
+// Meta tags para SEO
+const title = 'Historial de Navegación';
+const description = 'Revisa tu historial de navegación reciente. Encuentra fácilmente las páginas que has visitado en INSSA Guatemala.';
+const keywords = 'historial, navegación, páginas visitadas, historial de navegación, INSSA Guatemala';
+
+// Breadcrumbs
+const breadcrumbs = [
+  { label: 'Historial de Navegación' }
+];
+---
+
+<StoreLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Breadcrumbs -->
+    <div class="mb-6">
+      <Breadcrumbs items={breadcrumbs} client:load />
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-surface-900 mb-2">
+          🕒 Historial de Navegación
+        </h1>
+        <p class="text-surface-600">
+          Páginas que has visitado recientemente
+        </p>
+      </div>
+
+      <!-- Controles -->
+      <div class="mt-4 sm:mt-0 space-y-3 sm:space-y-0 sm:space-x-3 sm:flex sm:items-center">
+        <!-- Botones de acción -->
+        <div class="flex space-x-2">
+          <button
+            id="export-history-btn"
+            class="px-3 py-2 text-sm font-medium text-surface-700 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors flex items-center space-x-1"
+            title="Exportar historial"
+          >
+            <span>📄</span>
+            <span>Exportar</span>
+          </button>
+          <button
+            id="clear-history-btn"
+            class="px-4 py-2 text-sm font-medium text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 transition-colors"
+          >
+            Limpiar historial
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros y búsqueda -->
+    <div class="bg-white border border-surface-200 rounded-lg p-4 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Búsqueda -->
+        <div class="relative">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Buscar en historial..."
+            class="w-full pl-10 pr-4 py-2 border border-surface-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+          />
+          <svg class="absolute left-3 top-2.5 w-4 h-4 text-surface-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <!-- Filtro por categoría -->
+        <select
+          id="category-filter"
+          class="w-full border border-surface-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          <option value="all">Todas las categorías</option>
+        </select>
+
+        <!-- Filtro por fecha -->
+        <select
+          id="date-filter"
+          class="w-full border border-surface-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          <option value="all">Todas las fechas</option>
+          <option value="today">Hoy</option>
+          <option value="yesterday">Ayer</option>
+          <option value="week">Esta semana</option>
+          <option value="month">Este mes</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div id="history-stats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6" style="display: none;">
+      <!-- Se poblarán dinámicamente -->
+    </div>
+
+    <!-- Contenido dinámico del historial -->
+    <div id="history-container">
+      <!-- Este contenido se poblará dinámicamente -->
+    </div>
+  </div>
+</StoreLayout>
+
+<script>
+  import { navigationHistoryStore, type HistoryItem } from '../lib/stores/navigationHistory';
+  import { notifications } from '../lib/stores/notifications';
+
+  // Referencias DOM
+  let historyContainer: HTMLElement;
+  let historyStats: HTMLElement;
+  let searchInput: HTMLInputElement;
+  let categoryFilter: HTMLSelectElement;
+  let dateFilter: HTMLSelectElement;
+  let currentHistory: HistoryItem[] = [];
+
+  function formatTimestamp(timestamp: Date): string {
+    const now = new Date();
+    const diffMs = now.getTime() - timestamp.getTime();
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMins < 1) return 'Hace un momento';
+    if (diffMins < 60) return `Hace ${diffMins} min`;
+    if (diffHours < 24) return `Hace ${diffHours}h`;
+    if (diffDays < 7) return `Hace ${diffDays}d`;
+    return timestamp.toLocaleDateString('es-GT');
+  }
+
+  function renderHistoryStats(items: HistoryItem[]) {
+    if (!historyStats || items.length === 0) {
+      historyStats && (historyStats.style.display = 'none');
+      return;
+    }
+
+    const categories = navigationHistoryStore.getCategories(items);
+    const today = new Date();
+    const todayItems = items.filter(item =>
+      item.timestamp.toDateString() === today.toDateString()
+    );
+    const uniquePages = new Set(items.map(item => item.url)).size;
+
+    historyStats.innerHTML = `
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+            <span class="text-blue-600 text-lg">📊</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">Total de visitas</p>
+            <p class="text-lg font-semibold text-surface-900">${items.length}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+            <span class="text-green-600 text-lg">📄</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">Páginas únicas</p>
+            <p class="text-lg font-semibold text-surface-900">${uniquePages}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+            <span class="text-purple-600 text-lg">🏷️</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">Categorías</p>
+            <p class="text-lg font-semibold text-surface-900">${categories.length}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+            <span class="text-yellow-600 text-lg">📅</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">Visitas hoy</p>
+            <p class="text-lg font-semibold text-surface-900">${todayItems.length}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    historyStats.style.display = 'grid';
+  }
+
+  function populateCategoryFilter(items: HistoryItem[]) {
+    const categories = navigationHistoryStore.getCategories(items);
+
+    // Limpiar opciones existentes (excepto "Todas")
+    while (categoryFilter.children.length > 1) {
+      categoryFilter.removeChild(categoryFilter.lastChild!);
+    }
+
+    // Agregar categorías
+    categories.forEach(category => {
+      const option = document.createElement('option');
+      option.value = category;
+      option.textContent = category;
+      categoryFilter.appendChild(option);
+    });
+  }
+
+  function filterHistory() {
+    const searchQuery = searchInput.value.toLowerCase();
+    const selectedCategory = categoryFilter.value;
+    const selectedDate = dateFilter.value;
+
+    let filtered = [...currentHistory];
+
+    // Filtrar por búsqueda
+    if (searchQuery) {
+      filtered = navigationHistoryStore.search(searchQuery, filtered);
+    }
+
+    // Filtrar por categoría
+    if (selectedCategory !== 'all') {
+      filtered = navigationHistoryStore.getByCategory(selectedCategory, filtered);
+    }
+
+    // Filtrar por fecha
+    if (selectedDate !== 'all') {
+      const now = new Date();
+      filtered = filtered.filter(item => {
+        const itemDate = new Date(item.timestamp);
+
+        switch (selectedDate) {
+          case 'today':
+            return itemDate.toDateString() === now.toDateString();
+          case 'yesterday':
+            const yesterday = new Date(now);
+            yesterday.setDate(yesterday.getDate() - 1);
+            return itemDate.toDateString() === yesterday.toDateString();
+          case 'week':
+            const weekAgo = new Date(now);
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            return itemDate >= weekAgo;
+          case 'month':
+            const monthAgo = new Date(now);
+            monthAgo.setMonth(monthAgo.getMonth() - 1);
+            return itemDate >= monthAgo;
+          default:
+            return true;
+        }
+      });
+    }
+
+    renderHistory(filtered);
+  }
+
+  function renderHistory(items: HistoryItem[]) {
+    if (!historyContainer) return;
+
+    if (items.length === 0) {
+      historyContainer.innerHTML = `
+        <div class="text-center py-16">
+          <div class="text-6xl mb-6">🕒</div>
+          <h2 class="text-2xl font-bold text-surface-900 mb-4">
+            No hay historial de navegación
+          </h2>
+          <p class="text-surface-600 mb-8">
+            Tu historial aparecerá aquí mientras navegas por el sitio
+          </p>
+          <a
+            href="/"
+            class="inline-flex items-center px-6 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors"
+          >
+            🏠 Ir al inicio
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    // Agrupar por fecha
+    const groupedByDate = navigationHistoryStore.groupByDate(items);
+    const dateKeys = Object.keys(groupedByDate).sort((a, b) =>
+      new Date(b).getTime() - new Date(a).getTime()
+    );
+
+    const groupsHTML = dateKeys.map(dateKey => {
+      const dateItems = groupedByDate[dateKey];
+      const itemsHTML = dateItems.map(item => `
+        <div class="group border border-surface-200 rounded-lg overflow-hidden hover:shadow-sm transition-shadow bg-white">
+          <div class="flex items-start space-x-3 p-4">
+            <!-- Image -->
+            ${item.image ? `
+              <div class="flex-shrink-0 w-12 h-12 bg-surface-100 rounded-lg overflow-hidden">
+                <img
+                  src="${item.image}"
+                  alt="${item.title}"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                  onerror="this.src='/placeholder-product.svg'"
+                />
+              </div>
+            ` : `
+              <div class="flex-shrink-0 w-12 h-12 bg-surface-100 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-surface-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+            `}
+
+            <!-- Content -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between">
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-sm font-medium text-surface-900 truncate hover:text-primary-600 transition-colors">
+                    <a href="${item.url}">${item.title}</a>
+                  </h4>
+                  ${item.description ? `
+                    <p class="text-xs text-surface-600 mt-1 line-clamp-2">
+                      ${item.description}
+                    </p>
+                  ` : ''}
+                  <div class="flex items-center space-x-2 mt-2">
+                    <span class="text-xs text-surface-500">
+                      ${formatTimestamp(item.timestamp)}
+                    </span>
+                    ${item.category ? `
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-surface-100 text-surface-700">
+                        ${item.category}
+                      </span>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <!-- Remove button -->
+                <button
+                  type="button"
+                  class="remove-item-btn opacity-0 group-hover:opacity-100 p-1 text-surface-400 hover:text-red-500 transition-all"
+                  data-id="${item.id}"
+                  title="Eliminar del historial"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="mb-8">
+          <h3 class="text-lg font-semibold text-surface-900 mb-4 flex items-center space-x-2">
+            <span>📅</span>
+            <span>${dateKey}</span>
+            <span class="text-sm font-normal text-surface-500">(${dateItems.length} visita${dateItems.length !== 1 ? 's' : ''})</span>
+          </h3>
+          <div class="space-y-3">
+            ${itemsHTML}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    historyContainer.innerHTML = groupsHTML;
+
+    // Agregar event listeners
+    setupEventListeners();
+  }
+
+  function setupEventListeners() {
+    // Botones de eliminar individual
+    document.querySelectorAll('.remove-item-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const itemId = (e.currentTarget as HTMLElement).dataset.id;
+        if (itemId) {
+          navigationHistoryStore.removeItem(itemId);
+          notifications.info('Elemento eliminado del historial', 2000);
+        }
+      });
+    });
+  }
+
+  function exportHistory() {
+    if (currentHistory.length === 0) {
+      notifications.warning('No hay historial para exportar', 2000);
+      return;
+    }
+
+    const data = {
+      exportDate: new Date().toISOString(),
+      totalItems: currentHistory.length,
+      items: currentHistory.map(item => ({
+        title: item.title,
+        url: item.url,
+        category: item.category,
+        description: item.description,
+        timestamp: item.timestamp.toISOString(),
+        visitDate: item.timestamp.toLocaleDateString('es-GT')
+      }))
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `historial-navegacion-comprafacil-${new Date().toLocaleDateString('es-GT').replace(/\//g, '-')}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    notifications.success('✅ Historial exportado exitosamente', 3000);
+  }
+
+  function clearAllHistory() {
+    if (confirm('¿Estás seguro de que quieres eliminar todo el historial de navegación?')) {
+      navigationHistoryStore.clearAll();
+      notifications.info('Historial limpiado', 2000);
+    }
+  }
+
+  // Inicialización cuando el DOM esté listo
+  document.addEventListener('DOMContentLoaded', () => {
+    historyContainer = document.getElementById('history-container') as HTMLElement;
+    historyStats = document.getElementById('history-stats') as HTMLElement;
+    searchInput = document.getElementById('search-input') as HTMLInputElement;
+    categoryFilter = document.getElementById('category-filter') as HTMLSelectElement;
+    dateFilter = document.getElementById('date-filter') as HTMLSelectElement;
+
+    // Subscribirse a cambios en el historial
+    navigationHistoryStore.subscribe(items => {
+      currentHistory = items;
+      populateCategoryFilter(items);
+      renderHistoryStats(items);
+      filterHistory();
+    });
+
+    // Event listeners para filtros
+    searchInput?.addEventListener('input', filterHistory);
+    categoryFilter?.addEventListener('change', filterHistory);
+    dateFilter?.addEventListener('change', filterHistory);
+
+    // Botones de acción
+    const exportBtn = document.getElementById('export-history-btn');
+    const clearBtn = document.getElementById('clear-history-btn');
+
+    exportBtn?.addEventListener('click', exportHistory);
+    clearBtn?.addEventListener('click', clearAllHistory);
+  });
+</script>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

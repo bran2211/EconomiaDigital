@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Productos API</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6">Test Productos API Connection</h1>
+        
+        <div class="mb-4">
+            <button 
+                id="testConnection" 
+                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+                Test Backend Connection
+            </button>
+        </div>
+
+        <div class="mb-4">
+            <button 
+                id="loadProducts" 
+                class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+            >
+                Load Products
+            </button>
+        </div>
+
+        <div class="mb-4">
+            <button 
+                id="createProduct" 
+                class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+            >
+                Create Test Product
+            </button>
+        </div>
+
+        <div id="results" class="mt-6 p-4 bg-white rounded shadow-lg">
+            <h2 class="font-semibold mb-2">Results:</h2>
+            <pre id="output" class="text-sm text-gray-600 whitespace-pre-wrap"></pre>
+        </div>
+
+        <div id="products" class="mt-6">
+            <h2 class="font-semibold mb-4">Products List:</h2>
+            <div id="productsTable" class="bg-white rounded shadow-lg overflow-hidden">
+                <!-- Products will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        const output = document.getElementById('output');
+
+        function log(message) {
+            output.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+        }
+
+        async function testConnection() {
+            try {
+                log('Testing backend connection...');
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                log('✅ Backend connection successful: ' + JSON.stringify(data, null, 2));
+            } catch (error) {
+                log('❌ Backend connection failed: ' + error.message);
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                log('Loading products...');
+                const response = await fetch(`${API_BASE_URL}/productos/`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                log('✅ Products loaded successfully: ' + JSON.stringify(data, null, 2));
+                
+                displayProducts(data.productos || []);
+                
+            } catch (error) {
+                log('❌ Failed to load products: ' + error.message);
+            }
+        }
+
+        async function createTestProduct() {
+            try {
+                log('Creating test product...');
+                
+                const productData = {
+                    codigo: 'TEST-' + Math.random().toString(36).substring(7).toUpperCase(),
+                    nombre: 'Producto de Prueba Frontend',
+                    marca: 'Test Brand',
+                    modelo: 'Model X',
+                    precio_unitario: '1200.50',
+                    saldo: 15,
+                    tipo_id: 100,
+                    clase_id: 100001,
+                    is_status: true
+                };
+
+                const response = await fetch(`${API_BASE_URL}/productos/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(productData),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP error! status: ${response.status}, details: ${JSON.stringify(errorData)}`);
+                }
+
+                const data = await response.json();
+                log('✅ Product created successfully: ' + JSON.stringify(data, null, 2));
+                
+                // Reload products after creation
+                await loadProducts();
+
+            } catch (error) {
+                log('❌ Failed to create product: ' + error.message);
+            }
+        }
+
+        function displayProducts(productos) {
+            const table = document.getElementById('productsTable');
+            
+            if (!productos || productos.length === 0) {
+                table.innerHTML = '<p class="p-4 text-gray-500">No products found</p>';
+                return;
+            }
+
+            const tableHTML = `
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Código</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marca</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Precio</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        ${productos.map(producto => `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${producto.id}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${producto.codigo}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${producto.nombre}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${producto.marca || '-'}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Q${parseFloat(producto.precio_unitario).toFixed(2)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${producto.saldo}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${producto.is_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                        ${producto.is_status ? 'Activo' : 'Inactivo'}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <button 
+                                        onclick="testAction('edit', ${producto.id})" 
+                                        class="text-indigo-600 hover:text-indigo-900 mr-4"
+                                    >
+                                        Editar
+                                    </button>
+                                    <button 
+                                        onclick="testAction('delete', ${producto.id})" 
+                                        class="text-red-600 hover:text-red-900"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            table.innerHTML = tableHTML;
+        }
+
+        function testAction(action, productId) {
+            log(`🔘 Testing ${action} action for product ID: ${productId}`);
+            // In a real app, these would trigger the actual API calls
+            alert(`Testing ${action} action for product ${productId}`);
+        }
+
+        // Event listeners
+        document.getElementById('testConnection').addEventListener('click', testConnection);
+        document.getElementById('loadProducts').addEventListener('click', loadProducts);
+        document.getElementById('createProduct').addEventListener('click', createTestProduct);
+
+        // Auto-load on page load
+        window.addEventListener('load', async () => {
+            log('Page loaded, testing connection...');
+            await testConnection();
+            await loadProducts();
+        });
+    </script>
+</body>
+</html>

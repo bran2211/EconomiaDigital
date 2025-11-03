@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Editar Devolución">
+  <div id="edit-devolucion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import EditDevolucionPage from '../../../../components/EditDevolucionPage.svelte';
+
+  new EditDevolucionPage({
+    target: document.getElementById('edit-devolucion-page')!,
+  });
+</script>

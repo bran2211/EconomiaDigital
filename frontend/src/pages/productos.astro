@@ -1,0 +1,99 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import ProductosGrid from '../components/store/ProductosGrid.svelte';
+import WhatsAppLink from '../components/store/WhatsAppLink.svelte';
+
+// Obtener parámetros de URL para SEO dinámico
+const url = Astro.url;
+const searchParams = url.searchParams;
+const searchTerm = searchParams.get('search');
+const categoria = searchParams.get('categoria');
+const precio_min = searchParams.get('precio_min');
+const precio_max = searchParams.get('precio_max');
+
+// Generar título y descripción dinámicos
+let pageTitle = 'Productos';
+let pageDescription = 'Descubre nuestro catálogo completo de productos con la mejor calidad y precios en Guatemala. Envío gratis y pago contraentrega disponible.';
+
+if (searchTerm) {
+  pageTitle = `Búsqueda: "${searchTerm}"`;
+  pageDescription = `Resultados de búsqueda para "${searchTerm}". Encuentra los mejores productos en Guatemala con envío gratis.`;
+}
+
+if (categoria) {
+  pageTitle = `Productos - ${categoria}`;
+  pageDescription = `Explora nuestra selección de productos en ${categoria}. Calidad garantizada y envío gratis en Guatemala.`;
+}
+
+if (precio_min && precio_max) {
+  pageTitle += ` - Q${precio_min} a Q${precio_max}`;
+  pageDescription += ` Filtra por precio desde Q${precio_min} hasta Q${precio_max}.`;
+}
+
+// Palabras clave dinámicas
+const baseKeywords = 'productos guatemala, envío gratis, pago contraentrega, comprar online guatemala, INSSA';
+const dynamicKeywords = [
+  searchTerm && `${searchTerm} guatemala`,
+  categoria && `${categoria} guatemala`,
+  'electrodomésticos',
+  'hogar'
+].filter(Boolean).join(', ');
+
+const keywords = [baseKeywords, dynamicKeywords].filter(Boolean).join(', ');
+
+// Canonical URL
+const canonicalUrl = Astro.site ? new URL('/productos', Astro.site).toString() : `${Astro.url.origin}/productos`;
+---
+
+<StoreLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={keywords}
+  canonical={canonicalUrl}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Componente dinámico de productos -->
+    <ProductosGrid client:load />
+
+    <!-- Información adicional -->
+    <div class="mt-16 bg-gradient-to-r from-primary-50 to-accent-50 rounded-xl p-8">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-2xl font-bold text-surface-900 mb-4">
+          🛍️ ¿No encontraste lo que buscabas?
+        </h2>
+        <p class="text-surface-600 mb-6">
+          Contáctanos por WhatsApp y te ayudamos a encontrar el producto perfecto para ti.
+          También manejamos pedidos especiales y cotizaciones para empresas.
+        </p>
+        <div class="flex justify-center">
+          <WhatsAppLink
+            message="¡Hola! Estoy interesado en conocer más sobre sus productos."
+            className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center justify-center"
+            children="💬 Contactar por WhatsApp"
+            client:load
+          />
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-8 border-t border-surface-200">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-primary-600">500+</div>
+            <div class="text-sm text-surface-600">Productos disponibles</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-accent-600">5,000+</div>
+            <div class="text-sm text-surface-600">Clientes satisfechos</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-primary-600">24h</div>
+            <div class="text-sm text-surface-600">Entrega rápida</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-accent-600">100%</div>
+            <div class="text-sm text-surface-600">Garantía incluida</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</StoreLayout>

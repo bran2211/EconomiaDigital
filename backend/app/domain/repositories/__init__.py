@@ -1,0 +1,6 @@
+# Repositories
+from .configuracion_repository import ConfiguracionRepository
+from .notificacion_repository import NotificacionRepository
+from .producto_umbral_stock_repository import ProductoUmbralStockRepository
+from .role_repository import RoleRepository
+from .permission_repository import PermissionRepository

@@ -1,0 +1,394 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import Card from '../components/ui/Card.svelte';
+import CategoryCard from '../components/ui/CategoryCard.svelte';
+import FeatureCard from '../components/ui/FeatureCard.svelte';
+import InfoCard from '../components/ui/InfoCard.svelte';
+import Button from '../components/ui/Button.svelte';
+---
+
+<StoreLayout title="Test Cards - Componentes UI">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-12 text-center">
+      <h1 class="text-4xl font-bold text-surface-900 mb-4">
+        🎨 Sistema de Cards UI
+      </h1>
+      <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+        Componentes de cards versátiles y reutilizables para crear interfaces consistentes y atractivas.
+      </p>
+    </div>
+
+    <!-- Basic Cards -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Card Base - Diferentes variantes</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card variant="default" padding="md">
+          <h3 class="font-semibold text-surface-900 mb-2">Default Card</h3>
+          <p class="text-surface-600 text-sm">Card básica con borde y fondo blanco</p>
+        </Card>
+
+        <Card variant="outlined" padding="md">
+          <h3 class="font-semibold text-surface-900 mb-2">Outlined Card</h3>
+          <p class="text-surface-600 text-sm">Card con borde más prominente</p>
+        </Card>
+
+        <Card variant="elevated" padding="md" shadow="lg">
+          <h3 class="font-semibold text-surface-900 mb-2">Elevated Card</h3>
+          <p class="text-surface-600 text-sm">Card flotante con sombra</p>
+        </Card>
+
+        <Card variant="flat" padding="md">
+          <h3 class="font-semibold text-surface-900 mb-2">Flat Card</h3>
+          <p class="text-surface-600 text-sm">Card con fondo gris claro</p>
+        </Card>
+      </div>
+    </section>
+
+    <!-- Interactive Cards -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Cards Interactivas</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card clickable hover padding="md" client:load>
+          <div class="text-center">
+            <div class="text-3xl mb-3">👆</div>
+            <h3 class="font-semibold text-surface-900 mb-2">Clickable Card</h3>
+            <p class="text-surface-600 text-sm">Haz clic para ver el efecto</p>
+          </div>
+        </Card>
+
+        <Card href="/productos" hover padding="md">
+          <div class="text-center">
+            <div class="text-3xl mb-3">🔗</div>
+            <h3 class="font-semibold text-surface-900 mb-2">Link Card</h3>
+            <p class="text-surface-600 text-sm">Navega a productos</p>
+          </div>
+        </Card>
+
+        <Card variant="elevated" shadow="md" padding="md">
+          <div class="text-center">
+            <div class="text-3xl mb-3">✨</div>
+            <h3 class="font-semibold text-surface-900 mb-2">Static Card</h3>
+            <p class="text-surface-600 text-sm">Solo para mostrar información</p>
+          </div>
+        </Card>
+      </div>
+    </section>
+
+    <!-- Category Cards -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Category Cards</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <CategoryCard
+          client:load
+          title="Electrónicos"
+          description="Smartphones, laptops, tablets y más tecnología de última generación"
+          icon="📱"
+          productCount={245}
+          href="/categorias/electronicos"
+          isNew={true}
+        />
+
+        <CategoryCard
+          client:load
+          title="Electrodomésticos"
+          description="Refrigeradoras, lavadoras, estufas para equipar tu hogar"
+          image="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=400&fit=crop"
+          productCount={89}
+          href="/categorias/electrodomesticos"
+          featured={true}
+        />
+
+        <CategoryCard
+          client:load
+          title="Gaming"
+          description="Consolas, videojuegos y accesorios gaming"
+          icon="🎮"
+          productCount={156}
+          href="/categorias/gaming"
+        />
+
+        <CategoryCard
+          client:load
+          title="Audio"
+          description="Auriculares, speakers y equipos de sonido premium"
+          image="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&h=400&fit=crop"
+          productCount={78}
+          href="/categorias/audio"
+          size="sm"
+        />
+
+        <CategoryCard
+          client:load
+          title="Smart Home"
+          description="Dispositivos inteligentes para automatizar tu hogar"
+          icon="🏠"
+          productCount={134}
+          href="/categorias/smart-home"
+          size="sm"
+        />
+
+        <CategoryCard
+          client:load
+          title="Ofertas Especiales"
+          description="Productos en descuento por tiempo limitado"
+          icon="🔥"
+          productCount={67}
+          href="/ofertas"
+          isNew={true}
+          size="sm"
+        />
+      </div>
+    </section>
+
+    <!-- Feature Cards -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Feature Cards</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <FeatureCard
+          client:load
+          icon="📦"
+          title="Envío gratis"
+          description="Desde Q150 en compras a toda Guatemala"
+          variant="primary"
+        />
+
+        <FeatureCard
+          client:load
+          icon="💳"
+          title="Pago contraentrega"
+          description="Paga cuando recibas tu pedido en casa"
+          href="/info/pagos"
+          variant="accent"
+        />
+
+        <FeatureCard
+          client:load
+          icon="💬"
+          title="Soporte WhatsApp"
+          description="Atención inmediata por chat"
+          href="/contacto"
+        />
+
+        <FeatureCard
+          client:load
+          icon="🔒"
+          title="Compra segura"
+          description="Transacciones 100% protegidas"
+          href="/info/seguridad"
+        />
+      </div>
+
+      <!-- Different sizes -->
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold text-surface-900 mb-4">Diferentes tamaños</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <FeatureCard
+            client:load
+            icon="⚡"
+            title="Entrega rápida"
+            description="En 24-48 horas"
+            size="sm"
+          />
+
+          <FeatureCard
+            client:load
+            icon="⚡"
+            title="Entrega rápida"
+            description="En 24-48 horas en zona metropolitana"
+            size="md"
+            variant="primary"
+          />
+
+          <FeatureCard
+            client:load
+            icon="⚡"
+            title="Entrega rápida"
+            description="Recibe tu pedido en 24-48 horas en la zona metropolitana de Guatemala"
+            size="lg"
+            variant="accent"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Info Cards -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Info Cards - Blog/Noticias</h2>
+
+      <!-- Vertical Layout -->
+      <h3 class="text-lg font-semibold text-surface-900 mb-4">Layout Vertical</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <InfoCard
+          client:load
+          title="Guía completa de electrodomésticos 2024"
+          content="Descubre todo lo que necesitas saber antes de comprar electrodomésticos para tu hogar. Tips, comparativas y recomendaciones de expertos."
+          image="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop"
+          href="/blog/guia-electrodomesticos-2024"
+          date="15 Mar 2024"
+          author="Carlos López"
+          category="Guías"
+          readTime="5"
+          featured={true}
+        />
+
+        <InfoCard
+          client:load
+          title="Las mejores ofertas en smartphones"
+          content="Aprovecha descuentos de hasta 30% en los mejores smartphones del mercado. iPhone, Samsung, Xiaomi y más marcas."
+          image="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop"
+          href="/blog/ofertas-smartphones"
+          date="12 Mar 2024"
+          author="Ana García"
+          category="Ofertas"
+          readTime="3"
+        />
+
+        <InfoCard
+          client:load
+          title="Cómo elegir la mejor refrigeradora"
+          content="Factores importantes a considerar al comprar una nueva refrigeradora para tu cocina. Tamaño, eficiencia energética y características."
+          image="https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=400&h=300&fit=crop"
+          href="/blog/elegir-refrigeradora"
+          date="8 Mar 2024"
+          category="Tips"
+          readTime="7"
+        />
+      </div>
+
+      <!-- Horizontal Layout -->
+      <h3 class="text-lg font-semibold text-surface-900 mb-4">Layout Horizontal</h3>
+      <div class="space-y-4">
+        <InfoCard
+          client:load
+          title="Nuevos productos Apple disponibles en Guatemala"
+          content="Ya están disponibles los últimos productos de Apple en nuestra tienda con garantía oficial y envío gratuito."
+          image="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop"
+          href="/noticias/productos-apple"
+          date="10 Mar 2024"
+          author="Tech Team"
+          category="Noticias"
+          readTime="2"
+          layout="horizontal"
+        />
+
+        <InfoCard
+          client:load
+          title="Black Friday anticipado - Hasta 50% de descuento"
+          content="No esperes al Black Friday. Aprovecha nuestros descuentos especiales en electrónicos y electrodomésticos."
+          image="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=400&h=300&fit=crop"
+          href="/ofertas/black-friday-anticipado"
+          date="5 Mar 2024"
+          category="Promociones"
+          featured={true}
+          layout="horizontal"
+        />
+      </div>
+    </section>
+
+    <!-- Complex Example -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Ejemplo Complejo - Dashboard</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card variant="elevated" shadow="md" padding="md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-surface-600">Total Productos</p>
+              <p class="text-2xl font-bold text-surface-900">1,234</p>
+            </div>
+            <div class="text-3xl text-primary-600">📦</div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center text-sm">
+              <span class="text-green-600">↗ +12%</span>
+              <span class="text-surface-500 ml-1">vs mes anterior</span>
+            </div>
+          </div>
+        </Card>
+
+        <Card variant="elevated" shadow="md" padding="md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-surface-600">Ventas del mes</p>
+              <p class="text-2xl font-bold text-surface-900">Q125,450</p>
+            </div>
+            <div class="text-3xl text-accent-600">💰</div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center text-sm">
+              <span class="text-green-600">↗ +8%</span>
+              <span class="text-surface-500 ml-1">vs mes anterior</span>
+            </div>
+          </div>
+        </Card>
+
+        <Card variant="elevated" shadow="md" padding="md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-surface-600">Clientes activos</p>
+              <p class="text-2xl font-bold text-surface-900">856</p>
+            </div>
+            <div class="text-3xl text-primary-600">👥</div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center text-sm">
+              <span class="text-red-600">↘ -3%</span>
+              <span class="text-surface-500 ml-1">vs mes anterior</span>
+            </div>
+          </div>
+        </Card>
+
+        <Card variant="elevated" shadow="md" padding="md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-surface-600">Pedidos pendientes</p>
+              <p class="text-2xl font-bold text-surface-900">23</p>
+            </div>
+            <div class="text-3xl text-orange-600">⏳</div>
+          </div>
+          <div class="mt-4">
+            <Button variant="outline" size="sm" fullWidth client:load>
+              Ver detalles
+            </Button>
+          </div>
+        </Card>
+      </div>
+    </section>
+
+    <!-- Action -->
+    <section class="text-center">
+      <Card variant="elevated" shadow="lg" padding="lg" class="max-w-2xl mx-auto">
+        <h2 class="text-2xl font-bold text-surface-900 mb-4">
+          🎉 ¡Sistema de Cards completo!
+        </h2>
+        <p class="text-surface-600 mb-6">
+          Ya tienes un sistema completo de cards reutilizables para crear interfaces consistentes y atractivas en toda tu aplicación.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button variant="primary" href="/productos" client:load>
+            Ver en productos
+          </Button>
+          <Button variant="outline" href="/categorias" client:load>
+            Ver categorías
+          </Button>
+        </div>
+      </Card>
+    </section>
+  </div>
+</StoreLayout>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

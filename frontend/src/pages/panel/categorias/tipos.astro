@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Tipos de Categoría">
+  <div id="tipos-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import TiposPage from '../../../components/tipos/TiposPage.svelte';
+  
+  new TiposPage({
+    target: document.getElementById('tipos-page')!,
+  });
+</script>

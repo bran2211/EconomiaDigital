@@ -1,0 +1,331 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+
+// Meta tags para SEO del panel
+const title = 'Configuración del Sistema';
+const description = 'Panel de administración para configurar la apariencia y ajustes de la tienda online';
+const keywords = 'admin, configuración, panel, administración, tienda, colores, marca';
+
+// TODO: Verificar autenticación cuando se implemente
+// Por ahora asumimos que está autenticado si accede a /panel/*
+const isAuthenticated = true;
+
+// Si no está autenticado, redirigir al login
+if (!isAuthenticated) {
+  return Astro.redirect('/login?redirect=/panel/configuracion');
+}
+---
+
+<AuthenticatedLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+>
+  <!-- Contenedor de pestañas -->
+  <div class="min-h-screen bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <!-- Header con navegación de pestañas -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Configuración del Sistema</h1>
+        <p class="text-gray-600">Personaliza la apariencia y configuración de tu tienda</p>
+
+        <!-- Pestañas -->
+        <div class="mt-6">
+          <nav class="flex space-x-8" aria-label="Tabs">
+            <button
+              id="tab-config"
+              class="config-tab active whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm focus:outline-none"
+              onclick="showTab('config')"
+            >
+              ⚙️ Configuración
+            </button>
+            <button
+              id="tab-history"
+              class="config-tab whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm focus:outline-none"
+              onclick="showTab('history')"
+            >
+              📜 Historial
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Contenido de pestañas -->
+      <div id="tab-content-config" class="tab-content">
+        <!-- Componente de formulario cargado dinámicamente -->
+      </div>
+
+      <div id="tab-content-history" class="tab-content hidden">
+        <!-- Componente de historial cargado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts adicionales para funcionalidad del panel -->
+  <script>
+    let configFormComponent = null;
+    let historyComponent = null;
+    let hasUnsavedChanges = false;
+    let currentTab = 'config';
+
+    // Función para cambiar pestañas
+    window.showTab = function(tabName) {
+      // Verificar cambios sin guardar antes de cambiar
+      if (hasUnsavedChanges && currentTab === 'config') {
+        if (!confirm('Tienes cambios sin guardar. ¿Continuar sin guardar?')) {
+          return;
+        }
+      }
+
+      // Actualizar estado de pestañas
+      document.querySelectorAll('.config-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      // Mostrar/ocultar contenido
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+      });
+      document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+
+      currentTab = tabName;
+
+      // Cargar componente si no está cargado
+      if (tabName === 'config' && !configFormComponent) {
+        loadConfigurationForm();
+      } else if (tabName === 'history' && !historyComponent) {
+        loadHistoryComponent();
+      }
+    }
+
+    // Cargar componente de configuración
+    async function loadConfigurationForm() {
+      try {
+        const { default: ConfigurationForm } = await import('../../components/admin/ConfigurationForm.svelte');
+
+        configFormComponent = new ConfigurationForm({
+          target: document.getElementById('tab-content-config')
+        });
+      } catch (error) {
+        console.error('❌ Error cargando componente de configuración:', error);
+        document.getElementById('tab-content-config').innerHTML = `
+          <div class="text-center py-12 text-red-600">
+            <div class="text-4xl mb-4">⚠️</div>
+            <p>Error cargando el formulario de configuración</p>
+          </div>
+        `;
+      }
+    }
+
+    // Cargar componente de historial
+    async function loadHistoryComponent() {
+      try {
+        const { default: ConfigHistory } = await import('../../components/admin/ConfigHistory.svelte');
+
+        historyComponent = new ConfigHistory({
+          target: document.getElementById('tab-content-history')
+        });
+      } catch (error) {
+        console.error('❌ Error cargando componente de historial:', error);
+        document.getElementById('tab-content-history').innerHTML = `
+          <div class="text-center py-12 text-red-600">
+            <div class="text-4xl mb-4">⚠️</div>
+            <p>Error cargando el historial de configuraciones</p>
+          </div>
+        `;
+      }
+    }
+
+    // Inicializar página
+    document.addEventListener('DOMContentLoaded', () => {
+      // Cargar pestaña inicial
+      showTab('config');
+    });
+
+    // Prevenir pérdida de datos no guardados
+
+    // Detectar cambios en formularios
+    document.addEventListener('input', (e) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) {
+        hasUnsavedChanges = true;
+      }
+    });
+
+    // Detectar guardado exitoso
+    document.addEventListener('configSaved', () => {
+      hasUnsavedChanges = false;
+    });
+
+    // Advertir antes de cerrar con cambios sin guardar
+    window.addEventListener('beforeunload', (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Advertir antes de navegar con cambios sin guardar
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const link = target.closest('a[href]') as HTMLAnchorElement;
+
+      if (link && hasUnsavedChanges) {
+        // Solo para enlaces internos
+        const url = new URL(link.href);
+        if (url.origin === window.location.origin) {
+          if (!confirm('Tienes cambios sin guardar. ¿Estás seguro de que quieres salir?')) {
+            e.preventDefault();
+            return false;
+          }
+        }
+      }
+    });
+
+    // Atajos de teclado
+    document.addEventListener('keydown', (e) => {
+      // Ctrl+S o Cmd+S para guardar
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+
+        // Buscar botón de guardar y hacer clic
+        const saveButton = document.querySelector('[data-save-config]') as HTMLButtonElement;
+        if (saveButton && !saveButton.disabled) {
+          saveButton.click();
+        }
+      }
+
+      // Escape para cancelar/resetear
+      if (e.key === 'Escape') {
+        const resetButton = document.querySelector('[data-reset-config]') as HTMLButtonElement;
+        if (resetButton) {
+          if (confirm('¿Resetear todos los cambios?')) {
+            resetButton.click();
+          }
+        }
+      }
+    });
+  </script>
+
+  <!-- Estilos específicos del panel -->
+  <style>
+    /* Estilos de pestañas */
+    .config-tab {
+      border-bottom-color: transparent;
+      color: #6b7280;
+      transition: all 0.2s ease;
+    }
+
+    .config-tab:hover {
+      color: #374151;
+      border-bottom-color: #d1d5db;
+    }
+
+    .config-tab.active {
+      color: #3b82f6;
+      border-bottom-color: #3b82f6;
+    }
+
+    /* Animaciones suaves para cambios de color */
+    * {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Mejorar contraste en formularios */
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Estilos para preview panel sticky */
+    .preview-sticky {
+      position: sticky;
+      top: 2rem;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+    }
+
+    /* Scrollbar personalizado para webkit */
+    .preview-sticky::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .preview-sticky::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 3px;
+    }
+
+    .preview-sticky::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    .preview-sticky::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Efectos hover mejorados */
+    .hover-lift:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Loading states */
+    .loading {
+      opacity: 0.7;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin-top: -10px;
+      margin-left: -10px;
+      border: 2px solid #e5e7eb;
+      border-top: 2px solid #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Success animations */
+    .success-flash {
+      animation: successFlash 0.5s ease-in-out;
+    }
+
+    @keyframes successFlash {
+      0% { background-color: transparent; }
+      50% { background-color: rgba(34, 197, 94, 0.1); }
+      100% { background-color: transparent; }
+    }
+
+    /* Error shake animation */
+    .error-shake {
+      animation: errorShake 0.5s ease-in-out;
+    }
+
+    @keyframes errorShake {
+      0%, 20%, 40%, 60%, 80% {
+        transform: translateX(0);
+      }
+      10%, 30%, 50%, 70% {
+        transform: translateX(-4px);
+      }
+      15%, 35%, 55%, 75% {
+        transform: translateX(4px);
+      }
+    }
+  </style>
+</AuthenticatedLayout>

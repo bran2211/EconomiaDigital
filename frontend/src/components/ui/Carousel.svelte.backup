@@ -1,0 +1,328 @@
+<script lang="ts">
+  import { onMount, onDestroy } from 'svelte';
+  import Button from './Button.svelte';
+
+  export let items: any[] = [];
+  export let autoplay: boolean = false;
+  export let autoplayInterval: number = 5000;
+  export let showDots: boolean = true;
+  export let showArrows: boolean = true;
+  export let slidesToShow: number = 1;
+  export let slidesToScroll: number = 1;
+  export let infinite: boolean = true;
+  export let gap: string = '1rem';
+  export let height: string = 'auto';
+  export let responsive: Array<{
+    breakpoint: number;
+    settings: {
+      slidesToShow?: number;
+      slidesToScroll?: number;
+      showDots?: boolean;
+      showArrows?: boolean;
+    };
+  }> = [];
+
+  let carousel: HTMLElement;
+  let track: HTMLElement;
+  let currentIndex = 0;
+  let isDragging = false;
+  let startX = 0;
+  let currentX = 0;
+  let translateX = 0;
+  let autoplayTimer: NodeJS.Timeout;
+  let currentSlidesToShow = slidesToShow;
+  let currentSlidesToScroll = slidesToScroll;
+  let currentShowDots = showDots;
+  let currentShowArrows = showArrows;
+
+  $: totalSlides = items.length;
+  $: maxIndex = infinite
+    ? totalSlides
+    : Math.max(0, totalSlides - currentSlidesToShow);
+  $: slideWidth = 100 / currentSlidesToShow;
+  $: canGoNext = infinite || currentIndex < maxIndex;
+  $: canGoPrev = infinite || currentIndex > 0;
+
+  function updateResponsiveSettings() {
+    const windowWidth = window.innerWidth;
+    let settings = {
+      slidesToShow,
+      slidesToScroll,
+      showDots,
+      showArrows
+    };
+
+    // Apply responsive settings from largest to smallest breakpoint
+    for (const config of responsive.sort((a, b) => b.breakpoint - a.breakpoint)) {
+      if (windowWidth <= config.breakpoint) {
+        settings = { ...settings, ...config.settings };
+      }
+    }
+
+    currentSlidesToShow = settings.slidesToShow || slidesToShow;
+    currentSlidesToScroll = settings.slidesToScroll || slidesToScroll;
+    currentShowDots = settings.showDots ?? showDots;
+    currentShowArrows = settings.showArrows ?? showArrows;
+
+    // Adjust current index if needed
+    const newMaxIndex = infinite
+      ? totalSlides
+      : Math.max(0, totalSlides - currentSlidesToShow);
+
+    if (currentIndex > newMaxIndex) {
+      currentIndex = newMaxIndex;
+    }
+  }
+
+  function goToSlide(index: number) {
+    if (infinite) {
+      currentIndex = ((index % totalSlides) + totalSlides) % totalSlides;
+    } else {
+      currentIndex = Math.max(0, Math.min(maxIndex, index));
+    }
+    updateTransform();
+  }
+
+  function nextSlide() {
+    if (!canGoNext) return;
+
+    if (infinite && currentIndex >= totalSlides - currentSlidesToShow) {
+      goToSlide(0);
+    } else {
+      goToSlide(currentIndex + currentSlidesToScroll);
+    }
+  }
+
+  function prevSlide() {
+    if (!canGoPrev) return;
+
+    if (infinite && currentIndex <= 0) {
+      goToSlide(totalSlides - currentSlidesToShow);
+    } else {
+      goToSlide(currentIndex - currentSlidesToScroll);
+    }
+  }
+
+  function updateTransform() {
+    if (track) {
+      const translateValue = -(currentIndex * slideWidth);
+      track.style.transform = `translateX(${translateValue}%)`;
+    }
+  }
+
+  function startAutoplay() {
+    if (autoplay && totalSlides > currentSlidesToShow) {
+      autoplayTimer = setInterval(nextSlide, autoplayInterval);
+    }
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+    }
+  }
+
+  function handleMouseDown(event: MouseEvent) {
+    isDragging = true;
+    startX = event.clientX;
+    stopAutoplay();
+  }
+
+  function handleMouseMove(event: MouseEvent) {
+    if (!isDragging) return;
+
+    event.preventDefault();
+    currentX = event.clientX;
+    const deltaX = currentX - startX;
+
+    // Apply resistance at boundaries
+    let resistance = 1;
+    if (!infinite) {
+      if ((currentIndex <= 0 && deltaX > 0) ||
+          (currentIndex >= maxIndex && deltaX < 0)) {
+        resistance = 0.3;
+      }
+    }
+
+    translateX = deltaX * resistance;
+
+    if (track) {
+      const baseTranslate = -(currentIndex * slideWidth);
+      const dragTranslate = (translateX / carousel.offsetWidth) * 100;
+      track.style.transform = `translateX(${baseTranslate + dragTranslate}%)`;
+    }
+  }
+
+  function handleMouseUp() {
+    if (!isDragging) return;
+
+    isDragging = false;
+    const deltaX = currentX - startX;
+    const threshold = carousel.offsetWidth * 0.2; // 20% threshold
+
+    if (Math.abs(deltaX) > threshold) {
+      if (deltaX > 0) {
+        prevSlide();
+      } else {
+        nextSlide();
+      }
+    } else {
+      updateTransform();
+    }
+
+    translateX = 0;
+    startAutoplay();
+  }
+
+  function handleKeydown(event: KeyboardEvent) {
+    switch (event.key) {
+      case 'ArrowLeft':
+        event.preventDefault();
+        prevSlide();
+        break;
+      case 'ArrowRight':
+        event.preventDefault();
+        nextSlide();
+        break;
+    }
+  }
+
+  onMount(() => {
+    updateResponsiveSettings();
+    updateTransform();
+    startAutoplay();
+
+    window.addEventListener('resize', updateResponsiveSettings);
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('keydown', handleKeydown);
+
+    return () => {
+      window.removeEventListener('resize', updateResponsiveSettings);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('keydown', handleKeydown);
+    };
+  });
+
+  onDestroy(() => {
+    stopAutoplay();
+  });
+
+  // Reactive statement to update transform when currentIndex changes
+  $: if (track) {
+    updateTransform();
+  }
+</script>
+
+<div
+  bind:this={carousel}
+  class="relative overflow-hidden"
+  style="height: {height};"
+  on:mouseenter={stopAutoplay}
+  on:mouseleave={startAutoplay}
+  role="region"
+  aria-label="Carousel"
+>
+  <!-- Track -->
+  <div bind:this={track} class="flex transition-transform duration-300 ease-out" style="gap: {gap}; width: {(totalSlides / currentSlidesToShow) * 100}%;" on:mousedown={handleMouseDown}>
+    {#each items as item, index}
+      <div
+        class="flex-shrink-0"
+        style="width: {slideWidth}%;"
+        role="group"
+        aria-roledescription="slide"
+        aria-label="Slide {index + 1} of {totalSlides}"
+      >
+        <slot {item} {index} />
+      </div>
+    {/each}
+  </div>
+
+  <!-- Navigation Arrows -->
+  {#if currentShowArrows && totalSlides > currentSlidesToShow}
+    <button
+      class="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-surface-900 rounded-full p-2 shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      class:opacity-0={!canGoPrev && !infinite}
+      disabled={!canGoPrev && !infinite}
+      on:click={prevSlide}
+      aria-label="Previous slide"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <button
+      class="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-surface-900 rounded-full p-2 shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      class:opacity-0={!canGoNext && !infinite}
+      disabled={!canGoNext && !infinite}
+      on:click={nextSlide}
+      aria-label="Next slide"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  {/if}
+
+  <!-- Dots -->
+  {#if currentShowDots && totalSlides > currentSlidesToShow}
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2">
+      {#each Array.from({length: Math.ceil(totalSlides / currentSlidesToShow)}) as _, i}
+        <button
+          class="w-2 h-2 rounded-full transition-all duration-200"
+          class:bg-white={Math.floor(currentIndex / currentSlidesToShow) === i}
+          class:bg-white/50={Math.floor(currentIndex / currentSlidesToShow) !== i}
+          on:click={() => goToSlide(i * currentSlidesToShow)}
+          aria-label="Go to slide group {i + 1}"
+        />
+      {/each}
+    </div>
+  {/if}
+
+  <!-- Slide counter -->
+  <div class="absolute top-4 right-4 bg-black/50 text-white px-2 py-1 rounded text-sm">
+    {currentIndex + 1} / {totalSlides}
+  </div>
+</div>
+
+<!-- Usage Examples:
+Basic carousel:
+<Carousel items={products}>
+  <div slot="default" let:item let:index>
+    <ProductCard product={item} />
+  </div>
+</Carousel>
+
+Hero banner carousel:
+<Carousel
+  items={banners}
+  autoplay={true}
+  autoplayInterval={4000}
+  height="400px"
+  showDots={true}
+  showArrows={true}
+>
+  <div slot="default" let:item>
+    <img src={item.image} alt={item.title} class="w-full h-full object-cover" />
+  </div>
+</Carousel>
+
+Product carousel with responsive settings:
+<Carousel
+  items={products}
+  slidesToShow={4}
+  slidesToScroll={2}
+  gap="1.5rem"
+  responsive={[
+    { breakpoint: 1024, settings: { slidesToShow: 3 } },
+    { breakpoint: 768, settings: { slidesToShow: 2 } },
+    { breakpoint: 480, settings: { slidesToShow: 1, showArrows: false } }
+  ]}
+>
+  <div slot="default" let:item>
+    <ProductCard product={item} size="sm" />
+  </div>
+</Carousel>
+-->

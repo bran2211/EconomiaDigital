@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Nueva Venta">
+  <div id="create-venta-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import CreateVentaPage from '../../../components/CreateVentaPage.svelte';
+
+  new CreateVentaPage({
+    target: document.getElementById('create-venta-page')!,
+  });
+</script>

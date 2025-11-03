@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Reporte de Clientes">
+  <div id="reporte-clientes-app"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ReporteClientesPage from '../../../components/reportes/ReporteClientesPage.svelte';
+
+  new ReporteClientesPage({
+    target: document.getElementById('reporte-clientes-app')!,
+  });
+</script>

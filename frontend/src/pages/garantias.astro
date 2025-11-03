@@ -1,0 +1,235 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import ContactInfo from '../components/store/ContactInfo.svelte';
+import WhatsAppLink from '../components/store/WhatsAppLink.svelte';
+---
+
+<StoreLayout title="Garantías | INSSA - Protección Total para tus Electrodomésticos">
+  <main class="min-h-screen bg-white">
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-warning-600 to-warning-800 text-white py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            <span class="text-primary-300">Garantías</span> INSSA
+          </h1>
+          <p class="text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed">
+            Protección total para tu inversión. Garantías extendidas y servicio técnico especializado
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Garantía Estándar -->
+    <section class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl md:text-4xl font-bold text-surface-900 mb-4">
+            Garantía Estándar Incluida
+          </h2>
+          <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+            Todos nuestros productos incluyen garantía del fabricante según especificaciones del proveedor
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div class="space-y-6">
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 bg-success-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-surface-900 mb-2">Garantía del Fabricante</h3>
+                  <p class="text-surface-600">Cobertura completa según especificaciones del fabricante, desde 1 hasta 10 años dependiendo del producto y componente.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-surface-900 mb-2">Soporte INSSA</h3>
+                  <p class="text-surface-600">Servicio técnico especializado y asesoría profesional para todos los productos comercializados por INSSA.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 bg-accent-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-surface-900 mb-2">Servicio Express</h3>
+                  <p class="text-surface-600">Atención prioritaria en reparaciones bajo garantía con tiempo de respuesta máximo de 48 horas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div class="bg-gradient-to-br from-success-100 to-primary-100 rounded-2xl p-8 h-80 flex items-center justify-center">
+              <div class="text-center">
+                <div class="text-6xl mb-4">🛡️</div>
+                <h3 class="text-2xl font-bold text-surface-800 mb-2">Protección Total</h3>
+                <p class="text-surface-600">Desde el día 1 de tu compra</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- Proceso de Garantía -->
+    <section class="py-16 bg-surface-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl md:text-4xl font-bold text-surface-900 mb-4">
+            ¿Cómo Hacer Efectiva tu Garantía?
+          </h2>
+          <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+            Proceso simple y rápido para solicitar servicio bajo garantía
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Paso 1 -->
+          <div class="text-center">
+            <div class="w-16 h-16 bg-primary-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+              1
+            </div>
+            <h3 class="text-lg font-bold text-surface-900 mb-2">Contacta</h3>
+            <p class="text-surface-600 text-sm">Contacta a INSSA para reportar el problema del producto</p>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="text-center">
+            <div class="w-16 h-16 bg-accent-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+              2
+            </div>
+            <h3 class="text-lg font-bold text-surface-900 mb-2">Proporciona</h3>
+            <p class="text-surface-600 text-sm">Número de serie, factura de compra y descripción del problema</p>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="text-center">
+            <div class="w-16 h-16 bg-success-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+              3
+            </div>
+            <h3 class="text-lg font-bold text-surface-900 mb-2">Remisión</h3>
+            <p class="text-surface-600 text-sm">El proveedor coordina la visita técnica para resolver el problema</p>
+          </div>
+        </div>
+
+        <div class="mt-12 bg-primary-50 rounded-xl p-8 border border-primary-100">
+          <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <h3 class="text-2xl font-bold text-surface-900 mb-4">¿Qué Necesitas Tener a Mano?</h3>
+              <ul class="space-y-2">
+                <li class="flex items-center">
+                  <span class="text-primary-600 mr-2">📄</span>
+                  <span>Factura original de compra</span>
+                </li>
+                <li class="flex items-center">
+                  <span class="text-primary-600 mr-2">🔢</span>
+                  <span>Número de serie del producto</span>
+                </li>
+                <li class="flex items-center">
+                  <span class="text-primary-600 mr-2">📝</span>
+                  <span>Descripción detallada del problema</span>
+                </li>
+                <li class="flex items-center">
+                  <span class="text-primary-600 mr-2">📞</span>
+                  <span>Datos de contacto actualizados</span>
+                </li>
+              </ul>
+            </div>
+            <div class="text-center">
+              <div class="text-6xl mb-4">📋</div>
+              <p class="text-surface-600">Mantén estos documentos en un lugar seguro para agilizar el proceso</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Términos y Condiciones -->
+    <section class="py-16 bg-white">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-surface-900 mb-4">
+            Términos y Condiciones de Garantía
+          </h2>
+        </div>
+
+        <div class="prose prose-lg max-w-none space-y-6">
+          <div class="bg-surface-50 rounded-lg p-6">
+            <h3 class="text-xl font-bold text-surface-900 mb-4">¿Qué Cubre la Garantía?</h3>
+            <ul class="space-y-2 text-surface-700">
+              <li>• Defectos de fabricación en materiales y mano de obra</li>
+              <li>• Fallas en componentes originales del producto</li>
+              <li>• Problemas de funcionamiento no causados por mal uso</li>
+              <li>• Reparación o reemplazo de partes defectuosas</li>
+              <li>• Mano de obra de técnicos especializados</li>
+            </ul>
+          </div>
+
+          <div class="bg-warning-50 rounded-lg p-6 border border-warning-200">
+            <h3 class="text-xl font-bold text-warning-800 mb-4">¿Qué NO Cubre la Garantía?</h3>
+            <ul class="space-y-2 text-warning-700">
+              <li>• Daños causados por mal uso o negligencia</li>
+              <li>• Problemas por instalación incorrecta</li>
+              <li>• Daños por sobretensión eléctrica</li>
+              <li>• Desgaste normal por uso</li>
+              <li>• Reparaciones por terceros no autorizados</li>
+              <li>• Daños por fenómenos naturales</li>
+              <li>• Productos modificados o alterados</li>
+            </ul>
+          </div>
+
+          <div class="bg-info-50 rounded-lg p-6 border border-info-200">
+            <h3 class="text-xl font-bold text-info-800 mb-4">Condiciones Importantes</h3>
+            <ul class="space-y-2 text-info-700">
+              <li>• La garantía es válida únicamente con factura original</li>
+              <li>• El producto debe ser usado según las instrucciones del fabricante</li>
+              <li>• Las reparaciones deben ser realizadas únicamente por técnicos autorizados</li>
+              <li>• La garantía se anula si se remueven sellos de garantía</li>
+              <li>• Los gastos de transporte pueden aplicar fuera del área metropolitana</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Final -->
+    <section class="py-16 bg-gradient-to-r from-primary-600 to-primary-800 text-white">
+      <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">
+          ¿Necesitas Hacer Efectiva tu Garantía?
+        </h2>
+        <p class="text-xl mb-8 text-primary-100">
+          Nuestro equipo de soporte está listo para ayudarte las 24 horas
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <div class="bg-white text-primary-600 px-8 py-3 rounded-lg font-semibold hover:bg-primary-50 transition-colors">
+            <ContactInfo format="inline" showPhone={true} showEmail={false} showAddress={false} client:load />
+          </div>
+          <WhatsAppLink
+            message="¡Hola! Necesito ayuda con una garantía de producto."
+            className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary-600 transition-colors"
+            children="WhatsApp 24/7"
+            client:load
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+</StoreLayout>

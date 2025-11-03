@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Clases de Categoría">
+  <div id="clases-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import ClasesPage from '../../../components/clases/ClasesPage.svelte';
+  
+  new ClasesPage({
+    target: document.getElementById('clases-page')!,
+  });
+</script>

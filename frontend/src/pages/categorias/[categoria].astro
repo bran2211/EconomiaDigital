@@ -1,0 +1,186 @@
+---
+import StoreLayout from '../../layouts/StoreLayout.astro';
+import ProductosPorCategoria from '../../components/store/ProductosPorCategoria.svelte';
+import Button from '../../components/ui/Button.svelte';
+import Card from '../../components/ui/Card.svelte';
+import WhatsAppLink from '../../components/store/WhatsAppLink.svelte';
+import { BACKEND_URL } from '../../config/env';
+
+const { categoria } = Astro.params;
+
+// Función para generar gradientes automáticamente basados en el hash del nombre
+function generateGradient(name: string): string {
+  const gradients = [
+    'from-blue-500 to-blue-600',
+    'from-purple-500 to-purple-600',
+    'from-green-500 to-green-600',
+    'from-red-500 to-red-600',
+    'from-yellow-500 to-yellow-600',
+    'from-pink-500 to-pink-600',
+    'from-indigo-500 to-indigo-600',
+    'from-cyan-500 to-cyan-600',
+    'from-orange-500 to-orange-600',
+    'from-teal-500 to-teal-600'
+  ];
+
+  // Usar hash simple para seleccionar gradiente consistente
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = ((hash << 5) - hash + name.charCodeAt(i)) & 0xffffffff;
+  }
+  return gradients[Math.abs(hash) % gradients.length];
+}
+
+// Función para generar icono basado en palabras clave
+function generateIcon(name: string): string {
+  const nameWords = name.toLowerCase();
+
+  if (nameWords.includes('refrigerad') || nameWords.includes('nevera')) return '🧊';
+  if (nameWords.includes('computad') || nameWords.includes('laptop') || nameWords.includes('pc')) return '💻';
+  if (nameWords.includes('lavador') || nameWords.includes('ropa')) return '👕';
+  if (nameWords.includes('celular') || nameWords.includes('móvil') || nameWords.includes('smartphone')) return '📱';
+  if (nameWords.includes('electrónic') || nameWords.includes('electronic')) return '📱';
+  if (nameWords.includes('electrodoméstic') || nameWords.includes('electrodomestic')) return '🏠';
+  if (nameWords.includes('hogar') || nameWords.includes('decoración') || nameWords.includes('muebl')) return '🛋️';
+  if (nameWords.includes('televisor') || nameWords.includes('tv')) return '📺';
+  if (nameWords.includes('audio') || nameWords.includes('música')) return '🎵';
+  if (nameWords.includes('juego') || nameWords.includes('gaming')) return '🎮';
+  if (nameWords.includes('cocina')) return '🍳';
+  if (nameWords.includes('baño')) return '🚿';
+  if (nameWords.includes('jardín') || nameWords.includes('planta')) return '🌱';
+
+  // Icono por defecto
+  return '📦';
+}
+
+// Obtener datos de la categoría desde la API
+let currentCategory = null;
+let categoriaId = null;
+let categoryName = categoria;
+
+try {
+  // Llamar a la API para obtener datos de la categoría
+  const response = await fetch(`${BACKEND_URL}/public/categorias/${categoria}`);
+
+  if (response.ok) {
+    const categoryData = await response.json();
+    categoriaId = categoryData.id;
+    currentCategory = {
+      name: categoryData.nombre,
+      description: categoryData.descripcion || `Explora nuestra selección de productos en ${categoryData.nombre.toLowerCase()}.`,
+      icon: generateIcon(categoryData.nombre),
+      gradient: generateGradient(categoryData.nombre),
+      totalProductos: categoryData.total_productos
+    };
+    categoryName = currentCategory.name;
+  } else {
+    // Si no se encuentra la categoría, usar valores por defecto
+    console.warn(`Categoría '${categoria}' no encontrada en API`);
+    categoriaId = parseInt(categoria || '') || null;
+    categoryName = categoria;
+  }
+} catch (error) {
+  console.error('Error al obtener categoría:', error);
+  // En caso de error, usar categoría como ID si es numérico
+  categoriaId = parseInt(categoria || '') || null;
+  categoryName = categoria;
+}
+
+---
+
+<StoreLayout title={`${categoryName} - CompraFácil`}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    {currentCategory && (
+      <!-- Hero Banner con Gradiente -->
+      <div class="relative mb-12">
+        <div class={`relative h-64 lg:h-80 rounded-2xl overflow-hidden bg-gradient-to-br ${currentCategory.gradient}`}>
+          <!-- Patrón decorativo sutil -->
+          <div class="absolute inset-0 opacity-10">
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 25% 25%, white 2px, transparent 2px), radial-gradient(circle at 75% 75%, white 2px, transparent 2px); background-size: 100px 100px;"></div>
+          </div>
+
+          <!-- Contenido del banner -->
+          <div class="relative inset-0 flex items-center justify-center text-center text-white h-full">
+            <div class="max-w-3xl px-6">
+              <div class="text-6xl mb-6">{currentCategory.icon}</div>
+              <h1 class="text-4xl lg:text-6xl font-bold mb-4 drop-shadow-lg">
+                {currentCategory.name}
+              </h1>
+              <p class="text-xl lg:text-2xl text-white/95 drop-shadow-md">
+                {currentCategory.description}
+              </p>
+              {currentCategory.totalProductos && (
+                <div class="mt-4 inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
+                  <span class="text-white/90 font-medium">
+                    {currentCategory.totalProductos} producto{currentCategory.totalProductos !== 1 ? 's' : ''} disponible{currentCategory.totalProductos !== 1 ? 's' : ''}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+    {!currentCategory && categoriaId && (
+      <!-- Fallback para categoría encontrada sin configuración -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-surface-900 mb-2">
+          {categoryName}
+        </h1>
+        <p class="text-surface-600">
+          Explora nuestra selección de productos en {categoryName?.toLowerCase()}.
+        </p>
+      </div>
+    )}
+    {!currentCategory && !categoriaId && (
+      <!-- Error: categoría no encontrada -->
+      <div class="mb-8 text-center">
+        <div class="text-6xl mb-4">❓</div>
+        <h1 class="text-3xl font-bold text-surface-900 mb-2">
+          Categoría no encontrada
+        </h1>
+        <p class="text-surface-600 mb-6">
+          La categoría "{categoria}" no existe o no está disponible.
+        </p>
+        <Button variant="primary" href="/productos" client:load>
+          Ver todas las categorías
+        </Button>
+      </div>
+    )}
+
+    <!-- Productos dinámicos por categoría -->
+    {categoriaId && (
+      <ProductosPorCategoria
+        categoriaId={categoriaId}
+        categoriaSlug={categoria || ''}
+        client:load
+      />
+    )}
+
+    <!-- CTA Section -->
+    <section class="mt-16">
+      <Card variant="elevated" shadow="lg" padding="lg" class="bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div class="text-center max-w-3xl mx-auto">
+          <h2 class="text-3xl font-bold text-surface-900 mb-4">
+            ¿No encontraste lo que buscabas?
+          </h2>
+          <p class="text-surface-600 mb-8 text-lg">
+            Contáctanos y te ayudamos a encontrar el producto perfecto en {categoryName?.toLowerCase()}.
+            También manejamos pedidos especiales y cotizaciones.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <WhatsAppLink
+              message={`Hola, estoy interesado en productos de ${categoryName}`}
+              children="💬 Contactar por WhatsApp"
+              className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors shadow-md hover:shadow-lg"
+              client:load
+            />
+            <Button variant="outline" size="lg" href="/productos" client:load>
+              Ver todas las categorías
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </section>
+  </div>
+</StoreLayout>

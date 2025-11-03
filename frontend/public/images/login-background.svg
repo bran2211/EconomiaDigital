@@ -1,0 +1,111 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradiente principal moderno en azules -->
+    <linearGradient id="mainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
+      <stop offset="30%" style="stop-color:#1e293b;stop-opacity:1" />
+      <stop offset="70%" style="stop-color:#334155;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#475569;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Gradiente azul brillante para elementos -->
+    <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#0284c7;stop-opacity:0.4" />
+    </linearGradient>
+    
+    <!-- Gradiente azul suave -->
+    <linearGradient id="lightBlueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:0.2" />
+    </linearGradient>
+    
+    <!-- Gradiente para elementos de e-commerce -->
+    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0284c7;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#0369a1;stop-opacity:0.1" />
+    </linearGradient>
+    
+    <!-- Patrón de grid minimalista -->
+    <pattern id="gridPattern" patternUnits="userSpaceOnUse" width="100" height="100">
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#0ea5e9" stroke-width="0.5" stroke-opacity="0.1"/>
+    </pattern>
+    
+    <!-- Patrón de puntos sutiles -->
+    <pattern id="dotPattern" patternUnits="userSpaceOnUse" width="80" height="80">
+      <circle cx="40" cy="40" r="1" fill="#38bdf8" fill-opacity="0.15"/>
+    </pattern>
+  </defs>
+  
+  <!-- Fondo base -->
+  <rect width="1920" height="1080" fill="url(#mainGradient)"/>
+  
+  <!-- Grid pattern -->
+  <rect width="1920" height="1080" fill="url(#gridPattern)"/>
+  
+  <!-- Dot pattern overlay -->
+  <rect width="1920" height="1080" fill="url(#dotPattern)"/>
+  
+  <!-- Formas geométricas minimalistas -->
+  <!-- Círculo grande superior izquierda -->
+  <circle cx="300" cy="200" r="180" fill="url(#blueGradient)" opacity="0.7"/>
+  
+  <!-- Círculo mediano inferior derecha -->
+  <circle cx="1650" cy="750" r="120" fill="url(#lightBlueGradient)" opacity="0.6"/>
+  
+  <!-- Elementos de e-commerce modernos y minimalistas -->
+  <!-- Icono de carrito estilizado -->
+  <g transform="translate(1400, 300)" opacity="0.25">
+    <rect x="10" y="30" width="50" height="40" rx="4" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+    <circle cx="25" cy="85" r="4" fill="#0ea5e9"/>
+    <circle cx="45" cy="85" r="4" fill="#0ea5e9"/>
+    <path d="M0 10 L10 10 L15 30 L60 30" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Bolsa de compras minimalista -->
+  <g transform="translate(200, 600)" opacity="0.2">
+    <rect x="20" y="40" width="40" height="50" rx="2" fill="none" stroke="#38bdf8" stroke-width="2"/>
+    <path d="M30 40 C30 30 35 25 40 25 C45 25 50 30 50 40" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Tarjeta de crédito estilizada -->
+  <g transform="translate(1500, 500)" opacity="0.18">
+    <rect x="0" y="0" width="60" height="40" rx="6" fill="none" stroke="#0284c7" stroke-width="2"/>
+    <rect x="5" y="8" width="50" height="8" rx="1" fill="#0284c7" opacity="0.3"/>
+    <circle cx="45" cy="30" r="3" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+    <circle cx="37" cy="30" r="3" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+  </g>
+  
+  <!-- Elementos geométricos minimalistas -->
+  <!-- Líneas decorativas -->
+  <path d="M100 300 Q400 250 700 300" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.3"/>
+  <path d="M1200 700 Q1500 650 1800 700" fill="none" stroke="#0ea5e9" stroke-width="1" stroke-opacity="0.25"/>
+  
+  <!-- Puntos de conexión -->
+  <circle cx="150" cy="350" r="3" fill="#0ea5e9" fill-opacity="0.4"/>
+  <circle cx="400" cy="280" r="2" fill="#38bdf8" fill-opacity="0.5"/>
+  <circle cx="1350" cy="650" r="2.5" fill="#0284c7" fill-opacity="0.4"/>
+  <circle cx="1600" cy="600" r="2" fill="#0ea5e9" fill-opacity="0.3"/>
+  
+  <!-- Hexágono minimalista -->
+  <polygon points="800,150 825,165 825,195 800,210 775,195 775,165" 
+           fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.3"/>
+  
+  <!-- Cuadrado rotado -->
+  <rect x="1100" y="400" width="20" height="20" rx="2" 
+        fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-opacity="0.25"
+        transform="rotate(45 1110 410)"/>
+  
+  <!-- Líneas de conexión sutiles -->
+  <path d="M300 400 L500 500" stroke="#0ea5e9" stroke-width="0.5" stroke-opacity="0.2" stroke-dasharray="5,5"/>
+  <path d="M1200 300 L1400 400" stroke="#38bdf8" stroke-width="0.5" stroke-opacity="0.2" stroke-dasharray="3,3"/>
+  
+  <!-- Elementos flotantes minimalistas -->
+  <g opacity="0.15">
+    <circle cx="650" cy="250" r="1.5" fill="#0ea5e9"/>
+    <circle cx="1050" cy="650" r="2" fill="#38bdf8"/>
+    <circle cx="850" cy="800" r="1" fill="#0284c7"/>
+    <circle cx="450" cy="750" r="1.5" fill="#0ea5e9"/>
+    <circle cx="1250" cy="200" r="1" fill="#38bdf8"/>
+  </g>
+</svg>

@@ -1,0 +1,406 @@
+---
+import CheckoutLayout from '../layouts/CheckoutLayout.astro';
+import ContactInfo from '../components/store/ContactInfo.svelte';
+---
+
+<CheckoutLayout title="Pedido Confirmado" step={3} totalSteps={3}>
+  <div class="max-w-2xl mx-auto">
+
+    <!-- Confirmación exitosa -->
+    <div class="text-center mb-8">
+      <div class="w-20 h-20 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-10 h-10 text-success-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-surface-900 mb-2">
+        ¡Pedido confirmado!
+      </h1>
+      <div id="confirmation-message" class="text-lg text-surface-600 mb-4">
+        <!-- Se llenará con JavaScript según el método de pago -->
+      </div>
+      <div id="order-number" class="inline-block bg-primary-100 text-primary-800 px-4 py-2 rounded-lg font-medium">
+        <!-- Se llenará con JavaScript -->
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-surface-200 p-6 mb-8">
+
+      <!-- Información del pedido -->
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4">
+          📋 Detalles del pedido
+        </h2>
+        <div id="order-details" class="space-y-4">
+          <!-- Se llenará con JavaScript -->
+        </div>
+      </div>
+
+      <!-- Próximos pasos -->
+      <div class="border-t border-surface-200 pt-6">
+        <h2 class="text-lg font-semibold text-surface-900 mb-4">
+          🚀 ¿Qué sigue?
+        </h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 bg-accent-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+              <span class="text-accent-600 font-bold text-sm">1</span>
+            </div>
+            <div>
+              <h3 class="font-medium text-surface-900">Procesamiento</h3>
+              <p class="text-sm text-surface-600">Verificaremos tu pedido y te contactaremos para confirmar la entrega.</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 bg-accent-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+              <span class="text-accent-600 font-bold text-sm">2</span>
+            </div>
+            <div>
+              <h3 class="font-medium text-surface-900">Preparación</h3>
+              <p class="text-sm text-surface-600">Prepararemos tu pedido con el mayor cuidado y calidad.</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 bg-accent-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+              <span class="text-accent-600 font-bold text-sm">3</span>
+            </div>
+            <div>
+              <h3 class="font-medium text-surface-900">Entrega</h3>
+              <p class="text-sm text-surface-600">Te entregaremos tu pedido en la dirección proporcionada.</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 bg-success-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+              <span class="text-success-600 font-bold text-sm">✓</span>
+            </div>
+            <div>
+              <h3 class="font-medium text-surface-900">¡Disfruta!</h3>
+              <p class="text-sm text-surface-600">Esperamos que disfrutes tus productos INSSA.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información de contacto -->
+    <div class="bg-accent-50 rounded-lg p-6 mb-8">
+      <h2 class="text-lg font-semibold text-accent-800 mb-4">
+        📞 Información de contacto
+      </h2>
+      <div class="grid md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <p class="font-medium text-accent-800 mb-2">Te contactaremos pronto:</p>
+          <ul class="space-y-1 text-accent-700">
+            <li>• Confirmaremos tu pedido por teléfono</li>
+            <li>• Te avisaremos cuando esté listo</li>
+            <li>• Coordinaremos la entrega contigo</li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-medium text-accent-800 mb-2">Si tienes preguntas:</p>
+          <div class="space-y-2">
+            <ContactInfo format="inline" showPhone={true} showEmail={false} showAddress={false} client:load />
+            <ContactInfo format="whatsapp-link" showPhone={true} showEmail={false} showAddress={false} client:load />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones finales -->
+    <div class="flex flex-col sm:flex-row gap-3">
+      <button
+        id="btn-descargar-comprobante"
+        class="flex-1 px-6 py-3 bg-accent-600 text-white rounded-md hover:bg-accent-700 transition-colors text-center font-medium flex items-center justify-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Descargar comprobante
+      </button>
+      <a
+        href="/tienda"
+        class="flex-1 px-6 py-3 border border-surface-300 text-surface-700 rounded-md hover:bg-surface-50 transition-colors text-center"
+      >
+        Seguir comprando
+      </a>
+      <a
+        href="/"
+        class="flex-1 px-6 py-3 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors text-center font-medium"
+      >
+        Volver al inicio
+      </a>
+    </div>
+
+    <!-- Información sobre INSSA -->
+    <div class="mt-8 text-center">
+      <h3 class="text-lg font-semibold text-surface-900 mb-2">
+        Gracias por confiar en INSSA
+      </h3>
+      <p class="text-surface-600">
+        "Más que un servicio, una solución a su vida"
+      </p>
+    </div>
+  </div>
+</CheckoutLayout>
+
+<script>
+  import { cartStore } from '../lib/stores/cart';
+  import { BACKEND_URL } from '../config/env';
+
+  async function clearCompleteCart() {
+    try {
+      // Verificar si hay token de usuario autenticado
+      const token = localStorage.getItem('clienteToken');
+
+      if (token) {
+        // Limpiar carrito del backend si hay sesión activa
+        await cartStore.clearBackend();
+      }
+
+      // Siempre limpiar el carrito local
+      cartStore.clear();
+    } catch (error) {
+      console.error('Error limpiando carrito después del pedido:', error);
+      // Aun con error, limpiar localStorage
+      cartStore.clear();
+    }
+  }
+
+  async function loadOrderConfirmation() {
+    const confirmedOrderJSON = localStorage.getItem('confirmedOrder');
+
+    if (!confirmedOrderJSON) {
+      // Si no hay orden confirmada, redirigir a la tienda
+      window.location.href = '/tienda';
+      return;
+    }
+
+    try {
+      const order = JSON.parse(confirmedOrderJSON);
+
+      // PRIMERO: Limpiar carrito completamente para evitar re-sincronización
+      // Establecer bandera para evitar sincronización automática por un tiempo
+      localStorage.setItem('checkout-completed', Date.now().toString());
+      await clearCompleteCart();
+
+      // Mostrar número de pedido
+      const orderNumberContainer = document.getElementById('order-number');
+      if (orderNumberContainer) {
+        // Acceder al número de pedido desde la respuesta del backend
+        const pedidoNumber = order.data?.numero_pedido || order.numero_pedido || 'N/A';
+        orderNumberContainer.textContent = `Pedido #${pedidoNumber}`;
+      }
+
+      // Mostrar mensaje personalizado según método de pago
+      const confirmationMessage = document.getElementById('confirmation-message');
+      if (confirmationMessage) {
+        let message = '';
+
+        if (order.metodoPago === 'contraentrega') {
+          message = 'Tu pedido ha sido recibido. Pagarás cuando lo recibas en efectivo.';
+        } else if (order.metodoPago === 'transferencia') {
+          message = 'Tu pedido está pendiente de validación de pago. Te contactaremos en 24-48 horas.';
+        }
+
+        confirmationMessage.textContent = message;
+      }
+
+      // Mostrar detalles del pedido
+      displayOrderDetails(order);
+
+      // Limpiar datos del proceso (el carrito ya se limpió arriba)
+      localStorage.removeItem('orderData');
+      localStorage.removeItem('orderComprobante');
+
+    } catch (error) {
+      console.error('Error loading confirmed order:', error);
+      window.location.href = '/tienda';
+    }
+  }
+
+  function displayOrderDetails(order) {
+    const container = document.getElementById('order-details');
+    if (!container) return;
+
+    const formatPrice = (price) => {
+      return new Intl.NumberFormat('es-GT', {
+        style: 'currency',
+        currency: 'GTQ'
+      }).format(price / 100);
+    };
+
+    const formatDate = (dateString) => {
+      return new Date(dateString).toLocaleString('es-GT', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    const methodNames = {
+      'contraentrega': '💵 Pago contraentrega (efectivo)',
+      'transferencia': '🏦 Transferencia bancaria',
+      'tarjeta': '💳 Tarjeta de crédito/débito'
+    };
+
+    // Calcular totales
+    // Los datos de carrito y cliente están en el objeto order desde confirmar-pedido
+    const cartData = order.cart || JSON.parse(localStorage.getItem('comprafacil-cart') || '{"items":[], "total": 0}');
+    const customerData = order.customer || {};
+
+    let subtotal = 0;
+    if (Array.isArray(cartData)) {
+      subtotal = cartData.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    } else {
+      subtotal = cartData.total || 0;
+    }
+
+    const shippingThreshold = 15000;
+    const shippingCost = 2500;
+    const isEligibleForFreeShipping = subtotal >= shippingThreshold;
+    const shipping = isEligibleForFreeShipping ? 0 : shippingCost;
+    const total = subtotal + shipping;
+
+    container.innerHTML = `
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-medium text-surface-900 mb-2">Información de entrega:</h3>
+          <div class="text-sm text-surface-600 space-y-1">
+            <p><strong>Nombre:</strong> ${customerData.nombre || 'N/A'}</p>
+            <p><strong>Teléfono:</strong> ${customerData.telefono || 'N/A'}</p>
+            <p><strong>Dirección:</strong> ${customerData.direccion || 'N/A'}</p>
+            ${customerData.comentarios ? `<p><strong>Comentarios:</strong> ${customerData.comentarios}</p>` : ''}
+          </div>
+        </div>
+        <div>
+          <h3 class="font-medium text-surface-900 mb-2">Detalles del pedido:</h3>
+          <div class="text-sm text-surface-600 space-y-1">
+            <p><strong>Fecha:</strong> ${formatDate(order.confirmedAt)}</p>
+            <p><strong>Método de pago:</strong> ${methodNames[order.metodoPago]}</p>
+            <p><strong>Total:</strong> <span class="text-lg font-bold text-primary-600">${formatPrice(total)}</span></p>
+            <p><strong>Productos:</strong> ${Array.isArray(cartData) ? cartData.length : (cartData.items?.length || 0)} artículo(s)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-surface-200">
+        <h3 class="font-medium text-surface-900 mb-3">Productos pedidos:</h3>
+        <div class="space-y-2">
+          ${(() => {
+            const items = Array.isArray(cartData) ? cartData : (cartData.items || []);
+            return items.map(item => `
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-surface-900">${item.name} (x${item.quantity})</span>
+                <span class="font-medium">${formatPrice(item.price * item.quantity)}</span>
+              </div>
+            `).join('');
+          })()}
+        </div>
+      </div>
+    `;
+  }
+
+  // Mostrar información de debug
+  function showDebugInfo() {
+    const debugKeys = [
+      'debug_subiendo_comprobante',
+      'debug_comprobante_ok',
+      'debug_comprobante_error',
+      'debug_no_data',
+      'debug_exception',
+      'debug_no_condiciones'
+    ];
+
+    const debugInfo = {};
+    debugKeys.forEach(key => {
+      const value = sessionStorage.getItem(key);
+      if (value) {
+        debugInfo[key] = value;
+      }
+    });
+
+    if (Object.keys(debugInfo).length > 0) {
+    }
+
+    // Limpiar debug info después de mostrarla
+    debugKeys.forEach(key => sessionStorage.removeItem(key));
+  }
+
+  // Descargar comprobante en PDF
+  async function downloadComprobante() {
+    const confirmedOrderJSON = localStorage.getItem('confirmedOrder');
+
+    if (!confirmedOrderJSON) {
+      alert('No se encontró información del pedido');
+      return;
+    }
+
+    try {
+      const order = JSON.parse(confirmedOrderJSON);
+      const pedidoId = order.data?.pedido_id;
+
+      if (!pedidoId) {
+        alert('No se pudo obtener el ID del pedido');
+        return;
+      }
+
+      const token = localStorage.getItem('clienteToken');
+      if (!token) {
+        alert('Debes iniciar sesión para descargar el comprobante');
+        return;
+      }
+
+      const button = document.getElementById('btn-descargar-comprobante');
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Descargando...';
+
+      const response = await fetch(`${BACKEND_URL}/checkout/pedido/${pedidoId}/pdf`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al descargar el comprobante');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `comprobante-pedido-${order.data?.numero_pedido || pedidoId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      button.disabled = false;
+      button.innerHTML = originalText;
+
+    } catch (error) {
+      console.error('Error descargando comprobante:', error);
+      alert('Error al descargar el comprobante. Por favor, intenta nuevamente.');
+
+      const button = document.getElementById('btn-descargar-comprobante');
+      button.disabled = false;
+      button.innerHTML = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> Descargar comprobante';
+    }
+  }
+
+  // Inicializar página
+  document.addEventListener('DOMContentLoaded', () => {
+    showDebugInfo();
+    loadOrderConfirmation();
+
+    // Agregar evento al botón de descarga
+    const btnDescargar = document.getElementById('btn-descargar-comprobante');
+    if (btnDescargar) {
+      btnDescargar.addEventListener('click', downloadComprobante);
+    }
+  });
+</script>

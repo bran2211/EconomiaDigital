@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Devoluciones Pendientes de Aprobación">
+  <div id="pendientes-aprobacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesAprobacionDevolucionesPage from '../../../components/PendientesAprobacionDevolucionesPage.svelte';
+
+  new PendientesAprobacionDevolucionesPage({
+    target: document.getElementById('pendientes-aprobacion-page')!,
+  });
+</script>

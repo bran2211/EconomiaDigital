@@ -1,0 +1,24 @@
+---
+import AuthenticatedLayout from '../../../../layouts/AuthenticatedLayout.astro';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+---
+
+<AuthenticatedLayout title="Editar Compra">
+  <div id="edit-compra-page" data-compra-id={id}></div>
+</AuthenticatedLayout>
+
+<script>
+  import EditCompraPage from '../../../../components/EditCompraPage.svelte';
+
+  const compraId = document.getElementById('edit-compra-page')?.getAttribute('data-compra-id');
+
+  new EditCompraPage({
+    target: document.getElementById('edit-compra-page')!,
+    props: {
+      compraId: compraId ? parseInt(compraId) : null
+    }
+  });
+</script>

@@ -1,0 +1,424 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import Carousel from '../components/ui/Carousel.svelte';
+import ProductCarousel from '../components/store/ProductCarousel.svelte';
+import HeroCarousel from '../components/store/HeroCarousel.svelte';
+import ProductComparison from '../components/store/ProductComparison.svelte';
+import ProductCard from '../components/store/ProductCard.svelte';
+import WishlistManager from '../components/store/WishlistManager.svelte';
+import Card from '../components/ui/Card.svelte';
+import Button from '../components/ui/Button.svelte';
+
+// Hero banners
+const heroBanners = [
+  {
+    id: '1',
+    title: 'Nuevos productos Apple',
+    subtitle: 'iPhone 15 Pro Max disponible ahora',
+    description: 'Descubre la nueva generación de smartphones con tecnología Pro y cámara de 48MP',
+    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200&h=600&fit=crop',
+    ctaPrimary: { text: 'Comprar ahora', href: '/productos' },
+    ctaSecondary: { text: 'Ver características', href: '/productos' },
+    textPosition: 'left'
+  },
+  {
+    id: '2',
+    title: '🔥 Black Friday',
+    subtitle: 'Hasta 50% de descuento',
+    description: 'En electrodomésticos seleccionados por tiempo limitado',
+    image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&h=600&fit=crop',
+    ctaPrimary: { text: 'Ver ofertas', href: '/ofertas' },
+    textPosition: 'center'
+  },
+  {
+    id: '3',
+    title: 'Electrodomésticos inteligentes',
+    subtitle: 'El futuro en tu hogar',
+    description: 'Refrigeradoras, lavadoras y aires acondicionados con WiFi y control por app',
+    image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&h=600&fit=crop',
+    ctaPrimary: { text: 'Explorar smart home', href: '/categorias/electrodomesticos' },
+    ctaSecondary: { text: 'Ver catálogo', href: '/productos' },
+    textPosition: 'right'
+  }
+];
+
+// Products for carousels
+const featuredProducts = [
+  {
+    id: '1',
+    name: 'iPhone 15 Pro Max 256GB',
+    description: 'El iPhone más avanzado con cámara de 48MP y chip A17 Pro',
+    price: 875000,
+    originalPrice: 925000,
+    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=400&fit=crop',
+    rating: 4.8,
+    reviewCount: 245,
+    inStock: true,
+    stockCount: 3,
+    isNew: true,
+    slug: 'iphone-15-pro-max-256gb',
+    brand: 'Apple',
+    category: 'smartphones'
+  },
+  {
+    id: '2',
+    name: 'Samsung Galaxy S24 Ultra',
+    description: 'Smartphone con S Pen integrado y cámara de 200MP',
+    price: 799900,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop',
+    rating: 4.6,
+    reviewCount: 189,
+    inStock: true,
+    stockCount: 15,
+    isNew: false,
+    isFeatured: true,
+    slug: 'samsung-galaxy-s24-ultra',
+    brand: 'Samsung',
+    category: 'smartphones'
+  },
+  {
+    id: '3',
+    name: 'Laptop Dell XPS 13',
+    description: 'Ultrabook con procesador Intel Core i7 y 16GB RAM',
+    price: 1250000,
+    originalPrice: 1350000,
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop',
+    rating: 4.7,
+    reviewCount: 156,
+    inStock: true,
+    stockCount: 8,
+    isNew: false,
+    slug: 'laptop-dell-xps-13',
+    brand: 'Dell',
+    category: 'laptops'
+  },
+  {
+    id: '4',
+    name: 'MacBook Air M3',
+    description: 'La laptop más delgada con chip M3 y hasta 18 horas de batería',
+    price: 1099000,
+    originalPrice: 1199000,
+    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop',
+    rating: 4.8,
+    reviewCount: 203,
+    inStock: true,
+    stockCount: 6,
+    isNew: true,
+    slug: 'macbook-air-m3',
+    brand: 'Apple',
+    category: 'laptops'
+  },
+  {
+    id: '5',
+    name: 'PlayStation 5 Console',
+    description: 'Consola de nueva generación con SSD ultra rápido',
+    price: 459900,
+    originalPrice: 529900,
+    image: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=400&fit=crop',
+    rating: 4.9,
+    reviewCount: 432,
+    inStock: true,
+    stockCount: 2,
+    isNew: false,
+    slug: 'playstation-5-console',
+    brand: 'Sony',
+    category: 'gaming'
+  },
+  {
+    id: '6',
+    name: 'Smart TV LG 65" OLED',
+    description: 'Televisor OLED 4K con Dolby Vision y webOS',
+    price: 1899000,
+    originalPrice: 2199000,
+    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400&h=400&fit=crop',
+    rating: 4.6,
+    reviewCount: 87,
+    inStock: true,
+    stockCount: 4,
+    isNew: false,
+    slug: 'smart-tv-lg-65-oled',
+    brand: 'LG',
+    category: 'tv'
+  }
+];
+
+// Simple items for basic carousel
+const testimonials = [
+  {
+    id: '1',
+    name: 'María González',
+    comment: 'Excelente servicio y productos de calidad. Mi refrigeradora llegó en perfectas condiciones.',
+    rating: 5,
+    location: 'Ciudad de Guatemala'
+  },
+  {
+    id: '2',
+    name: 'Carlos Ruiz',
+    comment: 'Muy buena atención al cliente. Me ayudaron a elegir la laptop perfecta para mi trabajo.',
+    rating: 5,
+    location: 'Quetzaltenango'
+  },
+  {
+    id: '3',
+    name: 'Ana Morales',
+    comment: 'Precios competitivos y entrega rápida. Recomiendo CompraFácil para electrodomésticos.',
+    rating: 5,
+    location: 'Antigua Guatemala'
+  },
+  {
+    id: '4',
+    name: 'Roberto Silva',
+    comment: 'La garantía y el servicio post-venta son excelentes. Muy confiable para compras grandes.',
+    rating: 5,
+    location: 'Cobán'
+  }
+];
+---
+
+<StoreLayout title="Test Carousels - Componentes Interactivos">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="mb-12 text-center">
+      <h1 class="text-4xl font-bold text-surface-900 mb-4">
+        🎠 Sistema de Carousels
+      </h1>
+      <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+        Componentes interactivos para mostrar contenido de forma dinámica y atractiva.
+      </p>
+    </div>
+
+    <!-- Hero Carousel -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Hero Carousel - Banners principales</h2>
+      <HeroCarousel
+        banners={heroBanners}
+        height="500px"
+        autoplay={true}
+        autoplayInterval={5000}
+        client:load
+      />
+    </section>
+
+    <!-- Product Carousels -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Product Carousels</h2>
+
+      <!-- Featured Products -->
+      <div class="mb-12">
+        <ProductCarousel
+          products={featuredProducts}
+          title="🌟 Productos destacados"
+          subtitle="Seleccionados especialmente para ti"
+          showViewAll={true}
+          viewAllHref="/productos"
+          autoplay={false}
+          productSize="md"
+          client:load
+        />
+      </div>
+
+      <!-- Offers with autoplay -->
+      <div class="mb-12">
+        <ProductCarousel
+          products={featuredProducts.slice(0, 4)}
+          title="🔥 Ofertas del día"
+          subtitle="Por tiempo limitado con envío gratis"
+          autoplay={true}
+          autoplayInterval={4000}
+          viewAllHref="/ofertas"
+          productSize="md"
+          client:load
+        />
+      </div>
+
+      <!-- Compact related products -->
+      <div class="mb-12">
+        <ProductCarousel
+          products={featuredProducts.slice(2, 6)}
+          title="Productos relacionados"
+          subtitle="Te pueden interesar"
+          showViewAll={false}
+          productSize="sm"
+          showQuickView={false}
+          client:load
+        />
+      </div>
+    </section>
+
+    <!-- Basic Carousel - Testimonials -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Basic Carousel - Testimonios</h2>
+
+      <Carousel
+        items={testimonials}
+        slidesToShow={2}
+        slidesToScroll={1}
+        autoplay={true}
+        autoplayInterval={4000}
+        gap="1.5rem"
+        height="auto"
+        responsive={[
+          { breakpoint: 768, settings: { slidesToShow: 1 } }
+        ]}
+        client:load
+      >
+        <Card slot="default" let:item padding="lg" class="h-full">
+          <div class="text-center">
+            <!-- Stars -->
+            <div class="flex justify-center mb-4">
+              {Array.from({length: item.rating}).map(() => (
+                <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              ))}
+            </div>
+
+            <!-- Comment -->
+            <p class="text-surface-600 mb-6 italic">
+              "{item.comment}"
+            </p>
+
+            <!-- Author -->
+            <div>
+              <h4 class="font-semibold text-surface-900">{item.name}</h4>
+              <p class="text-sm text-surface-500">{item.location}</p>
+            </div>
+          </div>
+        </Card>
+      </Carousel>
+    </section>
+
+    <!-- Product Comparison Test -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">⚖️ Comparación de Productos</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {featuredProducts.slice(0, 4).map(product => (
+          <ProductCard
+            id={product.id}
+            name={product.name}
+            description={product.description}
+            price={product.price}
+            originalPrice={product.originalPrice}
+            image={product.image}
+            rating={product.rating}
+            reviewCount={product.reviewCount}
+            inStock={product.inStock}
+            stockCount={product.stockCount}
+            isNew={product.isNew}
+            slug={product.slug}
+            brand={product.brand}
+            category={product.category}
+            showComparison={true}
+            showWishlist={true}
+            client:load
+          />
+        ))}
+      </div>
+
+      <div class="text-center text-surface-600 mb-8">
+        <p>📋 Agrega productos a la comparación usando el botón ⚖️ y a favoritos usando el botón ❤️</p>
+        <p>Observa el panel flotante de comparación en la parte inferior derecha.</p>
+      </div>
+    </section>
+
+    <!-- Brand Logos Carousel -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-surface-900 mb-6">Brand Carousel - Marcas disponibles</h2>
+
+      <Carousel
+        items={[
+          { name: 'Apple', logo: '🍎' },
+          { name: 'Samsung', logo: '📱' },
+          { name: 'LG', logo: '📺' },
+          { name: 'Sony', logo: '🎮' },
+          { name: 'Dell', logo: '💻' },
+          { name: 'Panasonic', logo: '📻' },
+          { name: 'Whirlpool', logo: '🌀' },
+          { name: 'Electrolux', logo: '⚡' },
+          { name: 'Carrier', logo: '❄️' },
+          { name: 'Mabe', logo: '🏠' }
+        ]}
+        slidesToShow={6}
+        slidesToScroll={3}
+        autoplay={true}
+        autoplayInterval={3000}
+        showDots={false}
+        showArrows={false}
+        gap="2rem"
+        responsive={[
+          { breakpoint: 1024, settings: { slidesToShow: 4 } },
+          { breakpoint: 768, settings: { slidesToShow: 3 } },
+          { breakpoint: 480, settings: { slidesToShow: 2 } }
+        ]}
+        client:load
+      >
+        <div slot="default" let:item class="text-center py-8">
+          <div class="text-4xl mb-2">{item.logo}</div>
+          <p class="text-sm font-medium text-surface-600">{item.name}</p>
+        </div>
+      </Carousel>
+    </section>
+
+    <!-- Implementation Guide -->
+    <section>
+      <Card variant="elevated" shadow="lg" padding="lg" class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-surface-900 mb-6 text-center">
+          ✅ Sistema de Carousels Completado
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h3 class="font-semibold text-surface-900 mb-3">🎠 Componentes creados:</h3>
+            <ul class="space-y-1 text-sm text-surface-600">
+              <li>• <strong>Carousel</strong> - Base configurable y responsive</li>
+              <li>• <strong>ProductCarousel</strong> - Especializado para productos</li>
+              <li>• <strong>HeroCarousel</strong> - Para banners principales</li>
+              <li>• Soporte completo para touch/drag</li>
+              <li>• Autoplay con pausa en hover</li>
+              <li>• Navegación por teclado</li>
+              <li>• Configuración responsive</li>
+              <li>• Accesibilidad completa</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-surface-900 mb-3">🚀 Casos de uso:</h3>
+            <ul class="space-y-1 text-sm text-surface-600">
+              <li>• Banners principales (hero)</li>
+              <li>• Productos destacados</li>
+              <li>• Ofertas rotatorias</li>
+              <li>• Productos relacionados</li>
+              <li>• Testimonios de clientes</li>
+              <li>• Logos de marcas</li>
+              <li>• Galerías de imágenes</li>
+              <li>• Cualquier contenido secuencial</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <p class="text-surface-600 mb-4">
+            ¡Carousels interactivos listos para usar en toda la aplicación!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button variant="primary" href="/home" client:load>
+              Ver en home
+            </Button>
+            <Button variant="outline" href="/productos" client:load>
+              Ver productos
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </section>
+  </div>
+
+  <!-- Product Comparison Component -->
+  <ProductComparison client:load />
+
+  <!-- Wishlist Manager -->
+  <WishlistManager client:load />
+</StoreLayout>

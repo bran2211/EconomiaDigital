@@ -1,0 +1,8 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+import VentasOnlinePage from '../../components/VentasOnlinePage.svelte';
+---
+
+<AuthenticatedLayout title="Pedidos en Línea - CompraFácil">
+  <VentasOnlinePage client:load />
+</AuthenticatedLayout>

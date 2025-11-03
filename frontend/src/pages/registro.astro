@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Registro - CompraFácil">
+  <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+      <div>
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          Crear cuenta nueva
+        </h2>
+        <p class="mt-2 text-center text-sm text-gray-600">
+          ¿Ya tienes cuenta?
+          <a href="/login" class="font-medium text-primary-600 hover:text-primary-500">
+            Inicia sesión aquí
+          </a>
+        </p>
+      </div>
+
+      <div class="bg-white max-w-md w-full mx-auto rounded-xl shadow-md p-8">
+        <p class="text-center text-gray-600 mb-4">
+          La funcionalidad de registro está en desarrollo.
+        </p>
+        <div class="text-center">
+          <a
+            href="/login"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          >
+            Ir a iniciar sesión
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

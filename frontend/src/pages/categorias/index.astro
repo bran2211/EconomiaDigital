@@ -1,0 +1,169 @@
+---
+import StoreLayout from '../../layouts/StoreLayout.astro';
+import CategoriesSection from '../../components/store/CategoriesSection.svelte';
+import Card from '../../components/ui/Card.svelte';
+import WhatsAppLink from '../../components/store/WhatsAppLink.svelte';
+import Button from '../../components/ui/Button.svelte';
+import { BACKEND_URL } from '../../config/env';
+
+// Cargar configuración del sistema
+let siteConfig = null;
+let configError = null;
+
+try {
+  const configResponse = await fetch(`${BACKEND_URL}/configuraciones/`);
+  if (configResponse.ok) {
+    siteConfig = await configResponse.json();
+  }
+} catch (error) {
+  console.error('Error cargando configuración:', error);
+  configError = error;
+}
+
+// Obtener todas las categorías desde la API
+let categories = [];
+let error: string | null = null;
+
+try {
+  const response = await fetch(`${BACKEND_URL}/public/categorias?solo_con_productos=true`);
+  if (response.ok) {
+    const data = await response.json();
+    categories = data.categorias || [];
+  } else {
+    throw new Error(`HTTP ${response.status}`);
+  }
+} catch (err) {
+  console.error('Error al cargar categorías:', err);
+  error = err instanceof Error ? err.message : 'Error al cargar categorías';
+}
+
+const title = siteConfig ? `Todas las Categorías - ${siteConfig.nombre_empresa}` : 'Todas las Categorías - CompraFácil';
+const description = 'Explora todas nuestras categorías de productos. Encuentra electrodomésticos, electrónicos, hogar y mucho más en Guatemala.';
+---
+
+<StoreLayout title={title} description={description}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl lg:text-5xl font-bold text-surface-900 mb-4">
+        Todas las Categorías
+      </h1>
+      <p class="text-xl text-surface-600 max-w-3xl mx-auto">
+        Explora nuestra amplia selección de productos organizados por categorías.
+        Encuentra exactamente lo que necesitas para tu hogar, oficina o negocio.
+      </p>
+    </div>
+
+    {error ? (
+      <!-- Estado de error -->
+      <Card variant="elevated" shadow="lg" padding="lg" class="bg-red-50 border-red-200">
+        <div class="text-center">
+          <div class="text-red-500 text-4xl mb-4">⚠️</div>
+          <h3 class="text-red-800 font-medium mb-2">Error al cargar categorías</h3>
+          <p class="text-red-600">{error}</p>
+          <button
+            onclick="window.location.reload()"
+            class="mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors"
+          >
+            Reintentar
+          </button>
+        </div>
+      </Card>
+    ) : categories.length === 0 ? (
+      <!-- Estado vacío -->
+      <Card variant="elevated" shadow="lg" padding="lg" class="bg-surface-50">
+        <div class="text-center">
+          <div class="text-surface-400 text-5xl mb-4">📦</div>
+          <h3 class="text-surface-900 font-medium mb-2">No hay categorías disponibles</h3>
+          <p class="text-surface-600">
+            Estamos trabajando en agregar más categorías. Vuelve pronto para ver nuestro catálogo completo.
+          </p>
+        </div>
+      </Card>
+    ) : (
+      <!-- Sección de categorías -->
+      <CategoriesSection
+        client:load
+        title=""
+        subtitle=""
+        categories={categories}
+        loading={false}
+        error={null}
+        showHeader={false}
+        showViewAllButton={false}
+      />
+    )}
+
+    <!-- Estadísticas -->
+    <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <Card variant="elevated" shadow="md" padding="lg" class="text-center">
+        <div class="text-primary-600 text-3xl font-bold mb-2">
+          {categories.length}
+        </div>
+        <div class="text-surface-600">
+          Categorías disponibles
+        </div>
+      </Card>
+
+      <Card variant="elevated" shadow="md" padding="lg" class="text-center">
+        <div class="text-accent-600 text-3xl font-bold mb-2">
+          {categories.reduce((total, cat) => total + (cat.total_productos || 0), 0).toLocaleString()}
+        </div>
+        <div class="text-surface-600">
+          Productos en total
+        </div>
+      </Card>
+
+      <Card variant="elevated" shadow="md" padding="lg" class="text-center">
+        <div class="text-success-600 text-3xl font-bold mb-2">
+          100%
+        </div>
+        <div class="text-surface-600">
+          Con stock disponible
+        </div>
+      </Card>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="mt-16">
+      <Card variant="elevated" shadow="lg" padding="lg" class="bg-gradient-to-r from-primary-50 to-accent-50">
+        <div class="text-center max-w-3xl mx-auto">
+          <h2 class="text-3xl font-bold text-surface-900 mb-4">
+            ¿No encuentras lo que buscas?
+          </h2>
+          <p class="text-surface-600 mb-8 text-lg">
+            Nuestro equipo está aquí para ayudarte. Contáctanos y te ayudamos a encontrar
+            el producto perfecto para tus necesidades.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            {siteConfig && siteConfig.telefono ? (
+              <a
+                href={`https://wa.me/${siteConfig.telefono.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hola, estoy buscando un producto y me gustaría recibir ayuda.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bg-primary-600 hover:bg-primary-700 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+              >
+                💬 Contactar por WhatsApp
+              </a>
+            ) : (
+              <a
+                href="/tienda"
+                class="bg-primary-600 hover:bg-primary-700 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+              >
+                💬 Ir a la tienda
+              </a>
+            )}
+            <a
+              href="/tienda"
+              class="border border-surface-300 text-surface-700 hover:bg-surface-50 px-8 py-3 rounded-lg font-medium transition-colors"
+            >
+              🏪 Volver a la tienda
+            </a>
+          </div>
+        </div>
+      </Card>
+    </div>
+
+  </div>
+</StoreLayout>

@@ -1,0 +1,24 @@
+---
+import AuthenticatedLayout from '../../../../layouts/AuthenticatedLayout.astro';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+---
+
+<AuthenticatedLayout title="Editar Venta">
+  <div id="edit-venta-page" data-venta-id={id}></div>
+</AuthenticatedLayout>
+
+<script>
+  import EditVentaPage from '../../../../components/EditVentaPage.svelte';
+
+  const ventaId = document.getElementById('edit-venta-page')?.getAttribute('data-venta-id');
+
+  new EditVentaPage({
+    target: document.getElementById('edit-venta-page')!,
+    props: {
+      ventaId: ventaId ? parseInt(ventaId) : null
+    }
+  });
+</script>

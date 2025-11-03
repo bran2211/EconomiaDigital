@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - CompraFácil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto p-6">
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="p-6 border-b">
+                <h1 class="text-2xl font-bold text-gray-900">Gestión de Productos</h1>
+                <p class="text-gray-600 mt-1">Lista de productos del catálogo</p>
+            </div>
+            
+            <div class="p-6">
+                <div class="mb-4 flex gap-4">
+                    <button id="loadBtn" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                        Cargar Productos
+                    </button>
+                    <button id="addBtn" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                        Nuevo Producto
+                    </button>
+                </div>
+                
+                <div id="loading" class="hidden text-center py-8">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                    <p class="mt-2 text-gray-600">Cargando productos...</p>
+                </div>
+                
+                <div id="error" class="hidden bg-red-50 border border-red-200 rounded p-4 mb-4">
+                    <h3 class="text-red-800 font-semibold">Error</h3>
+                    <p id="errorMsg" class="text-red-600"></p>
+                </div>
+                
+                <div id="productos" class="hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Código</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Marca</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Precio</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productosBody" class="divide-y divide-gray-200">
+                                <!-- Productos se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="empty" class="hidden text-center py-8">
+                    <p class="text-gray-500">No se encontraron productos</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Debug Info -->
+        <div class="mt-6 bg-gray-100 rounded p-4">
+            <h3 class="font-semibold mb-2">Debug Info:</h3>
+            <div id="debugInfo" class="text-sm text-gray-600 font-mono">
+                <!-- Debug info aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let productos = [];
+        
+        // Elementos DOM
+        const loadBtn = document.getElementById('loadBtn');
+        const addBtn = document.getElementById('addBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const errorMsg = document.getElementById('errorMsg');
+        const productosDiv = document.getElementById('productos');
+        const productosBody = document.getElementById('productosBody');
+        const empty = document.getElementById('empty');
+        const debugInfo = document.getElementById('debugInfo');
+        
+        // Función para mostrar debug info
+        function updateDebug(info) {
+            debugInfo.innerHTML = `
+                <div>Timestamp: ${new Date().toISOString()}</div>
+                <div>API Base: ${API_BASE}</div>
+                <div>Productos count: ${productos.length}</div>
+                <div>Status: ${info}</div>
+            `;
+        }
+        
+        // Función para mostrar/ocultar elementos
+        function showElement(element, show = true) {
+            if (show) {
+                element.classList.remove('hidden');
+            } else {
+                element.classList.add('hidden');
+            }
+        }
+        
+        // Función para formatear precio
+        function formatPrice(price) {
+            return `Q${parseFloat(price).toFixed(2)}`;
+        }
+        
+        // Función para cargar productos
+        async function loadProductos() {
+            updateDebug('Iniciando carga...');
+            
+            // Mostrar loading
+            showElement(loading);
+            showElement(error, false);
+            showElement(productosDiv, false);
+            showElement(empty, false);
+            
+            try {
+                updateDebug('Haciendo fetch al API...');
+                const response = await fetch(`${API_BASE}/productos/`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                updateDebug(`Response status: ${response.status}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                updateDebug('Data received');
+                console.log('Datos recibidos:', data);
+                
+                if (data.productos && Array.isArray(data.productos)) {
+                    productos = data.productos;
+                    updateDebug(`${productos.length} productos cargados`);
+                    renderProductos();
+                } else {
+                    updateDebug('No se encontró array de productos');
+                    showEmpty();
+                }
+                
+            } catch (err) {
+                updateDebug(`Error: ${err.message}`);
+                showError(err.message);
+                console.error('Error:', err);
+            } finally {
+                showElement(loading, false);
+            }
+        }
+        
+        // Función para renderizar productos
+        function renderProductos() {
+            if (productos.length === 0) {
+                showEmpty();
+                return;
+            }
+            
+            productosBody.innerHTML = '';
+            
+            productos.forEach(producto => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${producto.id}</td>
+                    <td class="px-6 py-4 text-sm font-mono text-gray-900">${producto.codigo}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${producto.nombre}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">${producto.marca || '-'}</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-green-600">${formatPrice(producto.precio_unitario)}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${producto.saldo}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full ${
+                            producto.is_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }">
+                            ${producto.is_status ? 'Activo' : 'Inactivo'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm space-x-2">
+                        <button onclick="editProducto(${producto.id})" class="text-blue-600 hover:text-blue-800 font-medium">
+                            Editar
+                        </button>
+                        <button onclick="toggleProducto(${producto.id})" class="text-yellow-600 hover:text-yellow-800 font-medium">
+                            ${producto.is_status ? 'Desactivar' : 'Activar'}
+                        </button>
+                        <button onclick="deleteProducto(${producto.id})" class="text-red-600 hover:text-red-800 font-medium">
+                            Eliminar
+                        </button>
+                    </td>
+                `;
+                
+                productosBody.appendChild(row);
+            });
+            
+            showElement(productosDiv);
+        }
+        
+        // Función para mostrar error
+        function showError(message) {
+            errorMsg.textContent = message;
+            showElement(error);
+        }
+        
+        // Función para mostrar vacío
+        function showEmpty() {
+            showElement(empty);
+        }
+        
+        // Funciones de botones
+        async function editProducto(id) {
+            const producto = productos.find(p => p.id === id);
+            alert(`Editar producto: ${producto?.nombre || id}`);
+        }
+        
+        async function toggleProducto(id) {
+            const producto = productos.find(p => p.id === id);
+            if (!producto) return;
+            
+            const action = producto.is_status ? 'deactivate' : 'activate';
+            const actionText = producto.is_status ? 'desactivar' : 'activar';
+            
+            if (!confirm(`¿${actionText} ${producto.nombre}?`)) return;
+            
+            try {
+                updateDebug(`${actionText} producto ${id}...`);
+                const response = await fetch(`${API_BASE}/productos/${id}/${action}`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    alert(`Producto ${actionText} exitosamente`);
+                    await loadProductos(); // Recargar
+                } else {
+                    const errorData = await response.text();
+                    alert(`Error: ${errorData}`);
+                }
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+            }
+        }
+        
+        async function deleteProducto(id) {
+            const producto = productos.find(p => p.id === id);
+            if (!producto) return;
+            
+            if (!confirm(`¿Eliminar ${producto.nombre}?`)) return;
+            
+            try {
+                updateDebug(`Eliminando producto ${id}...`);
+                const response = await fetch(`${API_BASE}/productos/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('Producto eliminado exitosamente');
+                    await loadProductos(); // Recargar
+                } else {
+                    const errorData = await response.text();
+                    alert(`Error: ${errorData}`);
+                }
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+            }
+        }
+        
+        // Event listeners
+        loadBtn.addEventListener('click', loadProductos);
+        addBtn.addEventListener('click', () => {
+            alert('Función de agregar producto - TODO');
+        });
+        
+        // Cargar automáticamente al iniciar
+        window.addEventListener('load', () => {
+            updateDebug('Página cargada');
+            loadProductos();
+        });
+        
+        // Make functions global for onclick handlers
+        window.editProducto = editProducto;
+        window.toggleProducto = toggleProducto;
+        window.deleteProducto = deleteProducto;
+    </script>
+</body>
+</html>

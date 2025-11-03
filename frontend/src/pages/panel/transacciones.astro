@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<Layout title="Gestión de Transacciones" description="Sistema de gestión de transacciones económicas y operativas">
+  <div id="transacciones-app"></div>
+</Layout>
+
+<script>
+  import TransaccionesPageWorking from '../../components/TransaccionesPageWorking.svelte';
+
+  // Mount the Svelte component
+  new TransaccionesPageWorking({
+    target: document.getElementById('transacciones-app')!,
+  });
+</script>

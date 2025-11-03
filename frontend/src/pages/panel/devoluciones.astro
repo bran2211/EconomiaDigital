@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Gestión de Devoluciones">
+  <div id="devoluciones-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import DevolucionesPage from '../../components/DevolucionesPage.svelte';
+
+  new DevolucionesPage({
+    target: document.getElementById('devoluciones-page')!,
+  });
+</script>

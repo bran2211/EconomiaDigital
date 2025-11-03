@@ -1,0 +1,523 @@
+---
+import StoreLayout from '../layouts/StoreLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.svelte';
+
+// Meta tags para SEO
+const title = 'Mis Favoritos';
+const description = 'Revisa tu lista de productos favoritos. Guarda los productos que más te gustan para comprarlos después en INSSA Guatemala.';
+const keywords = 'favoritos, lista de deseos, wishlist, productos guardados, INSSA Guatemala';
+
+// Breadcrumbs
+const breadcrumbs = [
+  { label: 'Mis Favoritos' }
+];
+---
+
+<StoreLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Breadcrumbs -->
+    <div class="mb-6">
+      <Breadcrumbs items={breadcrumbs} client:load />
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-surface-900 mb-2">
+          💖 Mis Favoritos
+        </h1>
+        <p class="text-surface-600">
+          Productos que has guardado para comprar después
+        </p>
+      </div>
+
+      <!-- Controles -->
+      <div class="mt-4 sm:mt-0 space-y-3 sm:space-y-0 sm:space-x-3 sm:flex sm:items-center">
+        <!-- Botones de acción -->
+        <div class="flex space-x-2">
+          <button
+            id="export-favorites-btn"
+            class="px-3 py-2 text-sm font-medium text-surface-700 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors flex items-center space-x-1"
+            title="Exportar favoritos"
+          >
+            <span>📄</span>
+            <span>Exportar</span>
+          </button>
+          <button
+            id="share-favorites-btn"
+            class="px-3 py-2 text-sm font-medium text-surface-700 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors flex items-center space-x-1"
+            title="Compartir favoritos"
+          >
+            <span>📤</span>
+            <span>Compartir</span>
+          </button>
+        </div>
+
+        <!-- Ordenamiento -->
+        <select
+          id="sort-select"
+          class="border border-surface-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          <option value="newest">Más recientes</option>
+          <option value="oldest">Más antiguos</option>
+          <option value="name">Nombre A-Z</option>
+          <option value="price-low">Precio menor</option>
+          <option value="price-high">Precio mayor</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Estadísticas de favoritos -->
+    <div id="wishlist-stats" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" style="display: none;">
+      <!-- Se poblarán dinámicamente -->
+    </div>
+
+    <!-- Contenido dinámico de la wishlist -->
+    <div id="wishlist-container">
+      <!-- Este contenido se poblará dinámicamente -->
+    </div>
+
+    <!-- Modal de compartir favoritos -->
+    <div id="share-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+      <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Compartir lista de favoritos</h3>
+            <button id="close-share-modal" class="text-surface-400 hover:text-surface-600">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="space-y-3">
+            <button id="share-whatsapp" class="w-full flex items-center justify-center space-x-2 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+              <span>📱</span>
+              <span>Compartir en WhatsApp</span>
+            </button>
+            <button id="copy-link" class="w-full flex items-center justify-center space-x-2 bg-surface-600 text-white py-3 rounded-lg hover:bg-surface-700 transition-colors">
+              <span>🔗</span>
+              <span>Copiar enlace</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</StoreLayout>
+
+<script>
+  import { wishlistStore } from '../lib/stores/wishlist';
+  import { cartStore } from '../lib/stores/cart';
+  import { notifications } from '../lib/stores/notifications';
+
+  // Referencias DOM
+  let wishlistContainer: HTMLElement;
+  let wishlistStats: HTMLElement;
+  let sortSelect: HTMLSelectElement;
+  let shareModal: HTMLElement;
+  let currentWishlist: any[] = [];
+
+  function formatPrice(price: number): string {
+    return new Intl.NumberFormat('es-GT', {
+      style: 'currency',
+      currency: 'GTQ'
+    }).format(price / 100);
+  }
+
+  function renderWishlistStats(items: any[]) {
+    if (!wishlistStats) return;
+
+    if (items.length === 0) {
+      wishlistStats.style.display = 'none';
+      return;
+    }
+
+    const totalValue = items.reduce((sum, item) => sum + item.price, 0);
+    const avgPrice = totalValue / items.length;
+    const inStockItems = items.filter(item => item.inStock).length;
+    const categories = [...new Set(items.map(item => item.category))];
+
+    wishlistStats.innerHTML = `
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
+            <span class="text-primary-600 text-lg">💰</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">Valor total</p>
+            <p class="text-lg font-semibold text-surface-900">${formatPrice(totalValue)}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+            <span class="text-green-600 text-lg">📦</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">En stock</p>
+            <p class="text-lg font-semibold text-surface-900">${inStockItems}/${items.length}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-surface-200 rounded-lg p-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+            <span class="text-blue-600 text-lg">🏷️</span>
+          </div>
+          <div>
+            <p class="text-sm text-surface-600">Categorías</p>
+            <p class="text-lg font-semibold text-surface-900">${categories.length}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    wishlistStats.style.display = 'grid';
+  }
+
+  function renderWishlist(items: any[]) {
+    currentWishlist = items;
+
+    if (!wishlistContainer) return;
+
+    // Renderizar estadísticas
+    renderWishlistStats(items);
+
+    if (items.length === 0) {
+      wishlistContainer.innerHTML = `
+        <div class="text-center py-16">
+          <div class="text-6xl mb-6">💔</div>
+          <h2 class="text-2xl font-bold text-surface-900 mb-4">
+            Tu lista de favoritos está vacía
+          </h2>
+          <p class="text-surface-600 mb-8">
+            Explora nuestros productos y agrega los que más te gusten
+          </p>
+          <a
+            href="/productos"
+            class="inline-flex items-center px-6 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors"
+          >
+            🛍️ Explorar productos
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    const itemsHTML = items.map(item => `
+      <div class="bg-white border border-surface-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow group">
+        <div class="flex flex-col sm:flex-row">
+          <!-- Imagen del producto -->
+          <div class="sm:w-48 aspect-square sm:aspect-auto">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              onerror="this.src='/placeholder-product.svg'"
+            />
+          </div>
+
+          <!-- Información del producto -->
+          <div class="flex-1 p-6">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex-1">
+                <p class="text-sm text-surface-500 mb-1">${item.brand}</p>
+                <h3 class="text-lg font-semibold text-surface-900 mb-2 hover:text-primary-600 transition-colors">
+                  <a href="/productos/${item.slug}">${item.name}</a>
+                </h3>
+                <p class="text-sm text-surface-600 mb-3">
+                  Categoría: ${item.category}
+                </p>
+              </div>
+
+              <!-- Botón eliminar -->
+              <button
+                type="button"
+                class="remove-btn p-2 text-surface-400 hover:text-red-500 transition-colors"
+                data-id="${item.id}"
+                title="Eliminar de favoritos"
+              >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Precio y estado -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <span class="text-xl font-bold text-primary-600">
+                  ${formatPrice(item.price)}
+                </span>
+                ${item.originalPrice ? `
+                  <span class="text-sm text-surface-500 line-through">
+                    ${formatPrice(item.originalPrice)}
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center">
+                ${item.inStock ? `
+                  <div class="flex items-center text-green-600">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span class="text-sm font-medium">En stock</span>
+                  </div>
+                ` : `
+                  <div class="flex items-center text-red-600">
+                    <div class="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                    <span class="text-sm font-medium">Agotado</span>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- Rating -->
+            <div class="flex items-center mb-4">
+              <div class="flex items-center">
+                ${Array.from({ length: 5 }).map((_, i) => `
+                  <svg class="w-4 h-4 ${i < Math.floor(item.rating) ? 'text-yellow-400' : 'text-surface-300'}" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                `).join('')}
+                <span class="ml-2 text-sm text-surface-600">${item.rating}</span>
+              </div>
+              <span class="ml-4 text-xs text-surface-500">
+                Agregado el ${new Date(item.addedAt).toLocaleDateString('es-GT')}
+              </span>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                class="add-to-cart-btn flex-1 bg-primary-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:bg-surface-300 disabled:cursor-not-allowed"
+                data-id="${item.id}"
+                ${!item.inStock ? 'disabled' : ''}
+              >
+                ${item.inStock ? '🛒 Agregar al carrito' : 'No disponible'}
+              </button>
+              <a
+                href="/productos/${item.slug}"
+                class="flex-1 sm:flex-none border border-surface-300 text-surface-700 py-2 px-4 rounded-lg font-medium hover:bg-surface-50 transition-colors text-center"
+              >
+                👁️ Ver producto
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    wishlistContainer.innerHTML = `
+      <div class="space-y-6">
+        <!-- Header con conteo -->
+        <div class="flex items-center justify-between bg-surface-50 rounded-lg p-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-lg font-semibold text-surface-900">
+              ${items.length} producto${items.length !== 1 ? 's' : ''} guardado${items.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+          <button
+            type="button"
+            id="clear-all-btn"
+            class="text-sm text-red-600 hover:text-red-700 font-medium"
+          >
+            Limpiar todo
+          </button>
+        </div>
+
+        <!-- Lista de productos -->
+        <div class="space-y-4">
+          ${itemsHTML}
+        </div>
+      </div>
+    `;
+
+    // Agregar event listeners
+    setupEventListeners();
+  }
+
+  function setupEventListeners() {
+    // Botones de eliminar individual
+    document.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const productId = (e.currentTarget as HTMLElement).dataset.id;
+        if (productId) {
+          wishlistStore.removeItem(productId);
+          notifications.info('Producto eliminado de favoritos', 2000);
+        }
+      });
+    });
+
+    // Botones de agregar al carrito
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const productId = (e.currentTarget as HTMLElement).dataset.id;
+        const item = currentWishlist.find(item => item.id === productId);
+
+        if (item) {
+          const token = localStorage.getItem('clienteToken');
+
+          // Agregar al carrito local
+          cartStore.addItem({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            image: item.image
+          }, 1);
+
+          // Si está autenticado, sincronizar con backend
+          if (token) {
+            try {
+              await cartStore.addToBackend(item.id, 1);
+            } catch (error) {
+              console.error('Error sincronizando con backend:', error);
+            }
+          }
+
+          notifications.success(`✅ ${item.name} agregado al carrito`, 3000);
+        }
+      });
+    });
+
+    // Botón limpiar todo
+    const clearAllBtn = document.getElementById('clear-all-btn');
+    clearAllBtn?.addEventListener('click', () => {
+      if (confirm('¿Estás seguro de que quieres eliminar todos los productos de favoritos?')) {
+        wishlistStore.clearAll();
+        notifications.info('Lista de favoritos limpiada', 2000);
+      }
+    });
+  }
+
+  function exportFavorites() {
+    if (currentWishlist.length === 0) {
+      notifications.warning('No hay favoritos para exportar', 2000);
+      return;
+    }
+
+    const data = {
+      exportDate: new Date().toISOString(),
+      totalItems: currentWishlist.length,
+      totalValue: currentWishlist.reduce((sum, item) => sum + item.price, 0),
+      items: currentWishlist.map(item => ({
+        name: item.name,
+        brand: item.brand,
+        category: item.category,
+        price: formatPrice(item.price),
+        originalPrice: item.originalPrice ? formatPrice(item.originalPrice) : null,
+        inStock: item.inStock,
+        rating: item.rating,
+        addedAt: item.addedAt,
+        url: `${window.location.origin}/productos/${item.slug}`
+      }))
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `favoritos-comprafacil-${new Date().toLocaleDateString('es-GT').replace(/\//g, '-')}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    notifications.success('✅ Favoritos exportados exitosamente', 3000);
+  }
+
+  function openShareModal() {
+    if (currentWishlist.length === 0) {
+      notifications.warning('No hay favoritos para compartir', 2000);
+      return;
+    }
+    shareModal.classList.remove('hidden');
+  }
+
+  function closeShareModal() {
+    shareModal.classList.add('hidden');
+  }
+
+  function shareOnWhatsApp() {
+    const message = `🛍️ *Mis productos favoritos en CompraFácil*\n\n` +
+      currentWishlist.map((item, index) =>
+        `${index + 1}. *${item.name}*\n` +
+        `   💰 ${formatPrice(item.price)}\n` +
+        `   🏷️ ${item.category}\n` +
+        `   🔗 ${window.location.origin}/productos/${item.slug}\n`
+      ).join('\n') +
+      `\n📊 Total: ${currentWishlist.length} productos\n` +
+      `💰 Valor: ${formatPrice(currentWishlist.reduce((sum, item) => sum + item.price, 0))}\n\n` +
+      `¡Visita CompraFácil para más productos increíbles! 🚀`;
+
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+    closeShareModal();
+  }
+
+  function copyFavoritesLink() {
+    const favoritesData = currentWishlist.map(item => item.id).join(',');
+    const shareUrl = `${window.location.origin}/favoritos?shared=${btoa(favoritesData)}`;
+
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      notifications.success('🔗 Enlace copiado al portapapeles', 3000);
+      closeShareModal();
+    }).catch(() => {
+      notifications.error('Error al copiar el enlace', 3000);
+    });
+  }
+
+  // Inicialización cuando el DOM esté listo
+  document.addEventListener('DOMContentLoaded', () => {
+    wishlistContainer = document.getElementById('wishlist-container') as HTMLElement;
+    wishlistStats = document.getElementById('wishlist-stats') as HTMLElement;
+    sortSelect = document.getElementById('sort-select') as HTMLSelectElement;
+    shareModal = document.getElementById('share-modal') as HTMLElement;
+
+    // Subscribirse a cambios en wishlist
+    wishlistStore.subscribe(items => {
+      renderWishlist(items);
+    });
+
+    // Manejar ordenamiento
+    sortSelect?.addEventListener('change', (e) => {
+      const target = e.target as HTMLSelectElement;
+      const criteria = target.value as any;
+      wishlistStore.sortBy(criteria);
+    });
+
+    // Botones de exportar y compartir
+    const exportBtn = document.getElementById('export-favorites-btn');
+    const shareBtn = document.getElementById('share-favorites-btn');
+    const closeModalBtn = document.getElementById('close-share-modal');
+    const shareWhatsAppBtn = document.getElementById('share-whatsapp');
+    const copyLinkBtn = document.getElementById('copy-link');
+
+    exportBtn?.addEventListener('click', exportFavorites);
+    shareBtn?.addEventListener('click', openShareModal);
+    closeModalBtn?.addEventListener('click', closeShareModal);
+    shareWhatsAppBtn?.addEventListener('click', shareOnWhatsApp);
+    copyLinkBtn?.addEventListener('click', copyFavoritesLink);
+
+    // Cerrar modal al hacer clic fuera
+    shareModal?.addEventListener('click', (e) => {
+      if (e.target === shareModal) {
+        closeShareModal();
+      }
+    });
+  });
+</script>
+
+<style>
+  /* Animaciones suaves para la lista */
+  #wishlist-container {
+    min-height: 400px;
+  }
+</style>

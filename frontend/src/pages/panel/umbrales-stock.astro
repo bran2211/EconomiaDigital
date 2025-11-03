@@ -1,0 +1,10 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+import UmbralesStockPage from '../../components/UmbralesStockPage.svelte';
+
+const title = 'Umbrales de Stock - CompraFácil';
+---
+
+<AuthenticatedLayout title={title}>
+  <UmbralesStockPage client:load />
+</AuthenticatedLayout>

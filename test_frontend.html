@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Cliente API</title>
+</head>
+<body>
+    <h1>Test Cliente API</h1>
+    <button onclick="testGetClientes()">Get Clientes</button>
+    <button onclick="testCreateCliente()">Create Cliente</button>
+    <button onclick="testUpdateCliente()">Update Cliente</button>
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        async function testGetClientes() {
+            try {
+                const response = await fetch(`${API_BASE}/clientes/`);
+                const data = await response.json();
+                document.getElementById('results').innerHTML = '<h3>Get Clientes Result:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('results').innerHTML = '<h3>Error:</h3><pre>' + error.message + '</pre>';
+            }
+        }
+        
+        async function testCreateCliente() {
+            try {
+                const clienteData = {
+                    nombres: 'Test Frontend',
+                    apellidos: 'Cliente HTML',
+                    telefono: '99999999',
+                    email: 'testhtml@cliente.com'
+                };
+                
+                const response = await fetch(`${API_BASE}/clientes/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(clienteData)
+                });
+                
+                const data = await response.json();
+                document.getElementById('results').innerHTML = '<h3>Create Cliente Result:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('results').innerHTML = '<h3>Error:</h3><pre>' + error.message + '</pre>';
+            }
+        }
+        
+        async function testUpdateCliente() {
+            try {
+                // First get a cliente to update
+                const getResponse = await fetch(`${API_BASE}/clientes/`);
+                const getData = await getResponse.json();
+                
+                if (getData.items && getData.items.length > 0) {
+                    const cliente = getData.items[0];
+                    const updateData = {
+                        nombres: cliente.nombres || 'Updated'
+                    };
+                    
+                    const response = await fetch(`${API_BASE}/clientes/${cliente.id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(updateData)
+                    });
+                    
+                    const data = await response.json();
+                    document.getElementById('results').innerHTML = '<h3>Update Cliente Result:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    document.getElementById('results').innerHTML = '<h3>No clientes found to update</h3>';
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = '<h3>Error:</h3><pre>' + error.message + '</pre>';
+            }
+        }
+    </script>
+</body>
+</html>

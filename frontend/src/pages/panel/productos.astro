@@ -1,0 +1,8 @@
+---
+import AuthenticatedLayout from '../../layouts/AuthenticatedLayout.astro';
+import ProductosPage from '../../components/ProductosPage.svelte';
+---
+
+<AuthenticatedLayout title="Gestión de Productos">
+  <ProductosPage client:load />
+</AuthenticatedLayout>

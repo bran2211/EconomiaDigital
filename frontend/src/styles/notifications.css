@@ -1,0 +1,113 @@
+/**
+ * Estilos para el sistema de notificaciones toast
+ */
+
+/* Contenedor de notificaciones */
+#notification-container {
+  max-width: 500px;
+}
+
+/* Estilos base para notificaciones */
+[data-notification] > div {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Notificación de éxito */
+.notification-success > div {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-color: #86efac;
+  color: #166534;
+}
+
+.notification-success button {
+  color: #166534;
+  opacity: 0.6;
+}
+
+.notification-success button:hover {
+  opacity: 1;
+}
+
+/* Notificación de error */
+.notification-error > div {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.notification-error button {
+  color: #991b1b;
+  opacity: 0.6;
+}
+
+.notification-error button:hover {
+  opacity: 1;
+}
+
+/* Notificación de advertencia */
+.notification-warning > div {
+  background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+  border-color: #fde047;
+  color: #854d0e;
+}
+
+.notification-warning button {
+  color: #854d0e;
+  opacity: 0.6;
+}
+
+.notification-warning button:hover {
+  opacity: 1;
+}
+
+/* Notificación de información */
+.notification-info > div {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.notification-info button {
+  color: #1e40af;
+  opacity: 0.6;
+}
+
+.notification-info button:hover {
+  opacity: 1;
+}
+
+/* Animaciones de entrada/salida */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  #notification-container {
+    left: 1rem !important;
+    right: 1rem !important;
+    max-width: calc(100% - 2rem);
+  }
+
+  [data-notification] > div {
+    min-width: 100%;
+  }
+}

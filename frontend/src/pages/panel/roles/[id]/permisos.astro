@@ -1,0 +1,24 @@
+---
+import AuthenticatedLayout from '../../../../layouts/AuthenticatedLayout.astro';
+
+const { id } = Astro.params;
+const roleId = parseInt(id || '0');
+---
+
+<AuthenticatedLayout title="Gestión de Permisos del Rol">
+  <div id="role-permissions-page" data-role-id={roleId}></div>
+</AuthenticatedLayout>
+
+<script>
+  import RolePermissionsPage from '../../../../components/RolePermissionsPage.svelte';
+
+  const container = document.getElementById('role-permissions-page');
+  const roleId = parseInt(container?.getAttribute('data-role-id') || '0');
+
+  new RolePermissionsPage({
+    target: container!,
+    props: {
+      roleId
+    }
+  });
+</script>

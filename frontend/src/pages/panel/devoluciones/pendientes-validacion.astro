@@ -1,0 +1,15 @@
+---
+import AuthenticatedLayout from '../../../layouts/AuthenticatedLayout.astro';
+---
+
+<AuthenticatedLayout title="Devoluciones Pendientes de Validación">
+  <div id="pendientes-validacion-page"></div>
+</AuthenticatedLayout>
+
+<script>
+  import PendientesValidacionDevolucionesPage from '../../../components/PendientesValidacionDevolucionesPage.svelte';
+
+  new PendientesValidacionDevolucionesPage({
+    target: document.getElementById('pendientes-validacion-page')!,
+  });
+</script>
